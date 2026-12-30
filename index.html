@@ -165,6 +165,7 @@ function makeAudio(){
   chain.connect(an);an.connect(merger,0,c);
   splitter.connect(g,c);
  }
+ params.forEach((arr,c)=>arr.forEach((p,i)=>{const knob=document.querySelector(`#ch${c} .knobs .knobrow:nth-child(${i+1}) .knob`);const value=Number(knob?.dataset.value??p.def);if(i===0)gains[c].gain.value=value;else filters[c][i-1].gain.value=value;}));
  masterGain=ctx.createGain();masterGain.gain.value=muted?0:Number(document.getElementById('master').value);
  const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-3;limiter.knee.value=3;limiter.ratio.value=12;limiter.attack.value=0.003;limiter.release.value=0.18;
  merger.connect(masterGain);masterGain.connect(limiter);limiter.connect(ctx.destination);
