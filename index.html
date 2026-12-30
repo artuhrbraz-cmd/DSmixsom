@@ -964,6 +964,7 @@ initDjAudio=function(){
  return ready;
 };
 let djAutoFrame=0,djAutoRunning=false,djAutoArmed=false,djAutoTriggered={A:false,B:false};
+function getDjActiveDeck(){if(!djAudio.A.paused&&djAudio.B.paused)return'A';if(!djAudio.B.paused&&djAudio.A.paused)return'B';return Number(document.getElementById('djCross').value)<=50?'A':'B';}
 function setDjAutoButton(){
  const button=document.getElementById('djAutoCross');
  if(!button)return;
@@ -1011,7 +1012,7 @@ function runDjAutoTransition(fromDeck){
 function armDjAuto(){
  if(djAutoArmed||djAutoRunning){stopDjAuto('AUTOMAÇÃO DESATIVADA');return;}
  const x=Number(document.getElementById('djCross').value);
- const fromDeck=x<=50?'A':'B',toDeck=fromDeck==='A'?'B':'A';
+ const fromDeck=getDjActiveDeck(),toDeck=fromDeck==='A'?'B':'A';
  if(!djAudio[fromDeck].src||!djAudio[toDeck].src){document.getElementById('djStatus').textContent='CARREGUE UMA FAIXA NOS DOIS DECKS ANTES DE ARMAR A TRANSIÇÃO.';return;}
  djAutoTriggered={A:false,B:false};djAutoArmed=true;setDjAutoButton();
  document.getElementById('djStatus').textContent='AUTOMAÇÃO ARMADA • DECK '+fromDeck+' → '+toDeck+' • VAI COMEÇAR NOS ÚLTIMOS '+document.getElementById('djAutoDuration').value+' SEGUNDOS.';
