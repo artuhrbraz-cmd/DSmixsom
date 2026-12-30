@@ -412,6 +412,16 @@ input[type="range"]{
  #djStatus{font-size:8px;margin:4px 0 0}
 }
 
+/* Painéis completos de canal da mesa de DJ */
+.djChannelPanel{border:1px solid #9ba9b7;border-radius:8px;background:linear-gradient(145deg,#e9eef3,#b9c5d0);padding:5px 4px;color:#172536;box-shadow:inset 0 1px 0 #fff}
+.djPanelHeading{text-align:center;font-size:7px;font-weight:1000;letter-spacing:.1em;color:#203b55;margin-bottom:5px}
+.djPanelControls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:center}
+.djPanelControls label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.djPanelControls label span{font-size:clamp(5px,1.35vw,7px);font-weight:1000;white-space:nowrap;color:#34495e}
+.djPanelControls input{width:100%;min-width:0;height:18px;margin:0;accent-color:#087ed0;touch-action:pan-x}
+.djPanelControls label:first-child input{accent-color:#c14c9c}
+.djPanelControls b{font-size:clamp(5px,1.25vw,7px);white-space:nowrap;color:#193d5d;font-variant-numeric:tabular-nums}
+@media(max-height:700px){.djChannelPanel{padding:3px}.djPanelHeading{margin-bottom:2px}.djPanelControls label{gap:1px}.djPanelControls input{height:14px}}
 /* Mesa auxiliar de 2 canais + master geral */
 .djAuxMixer{flex:0 0 auto;border:1px solid #9eacbb;border-radius:12px;background:linear-gradient(145deg,#f4f7fa,#c8d1db);color:#172433;padding:7px 9px;box-shadow:inset 0 1px 0 #fff,0 5px 16px #0007}
 .djAuxTitle{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;font-weight:1000;letter-spacing:.13em;color:#1b2a3a;margin-bottom:5px}
@@ -590,10 +600,15 @@ input[type="range"]{
  <div class="djMixerBody">
   <div class="djStrip stripA">
    <div class="stripTitle">CHANNEL A <small>DECK A</small></div>
-   <div class="eqKnobs">
-    <label><span>HIGH</span><input id="djEqAHigh" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValAHigh">0 dB</b></label>
-    <label><span>MID</span><input id="djEqAMid" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValAMid">0 dB</b></label>
-    <label><span>LOW</span><input id="djEqALow" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValALow">0 dB</b></label>
+   <div class="djChannelPanel">
+    <div class="djPanelHeading">CHANNEL 1 • DECK A</div>
+    <div class="djPanelControls">
+     <label><span>GAIN</span><input id="djGainA" type="range" min="0" max="2" step=".01" value="1"><b id="djValGainA">100%</b></label>
+     <label><span>HIGH</span><input id="djEqAHigh" type="range" min="-15" max="15" step="1" value="0"><b id="djValAHigh">0 dB</b></label>
+     <label><span>MID HIGH</span><input id="djEqAMidHigh" type="range" min="-15" max="15" step="1" value="0"><b id="djValAMidHigh">0 dB</b></label>
+     <label><span>MID LOW</span><input id="djEqAMidLow" type="range" min="-15" max="15" step="1" value="0"><b id="djValAMidLow">0 dB</b></label>
+     <label><span>GRAVE</span><input id="djEqALow" type="range" min="-15" max="15" step="1" value="0"><b id="djValALow">0 dB</b></label>
+    </div>
    </div>
    <div class="channelMeter"><span>LEVEL</span><div class="ledMeter" id="djMeterA"></div><small>-20 -10 -5 0 +3</small></div>
   </div>
@@ -605,10 +620,15 @@ input[type="range"]{
   </div>
   <div class="djStrip stripB">
    <div class="stripTitle">CHANNEL B <small>DECK B</small></div>
-   <div class="eqKnobs">
-    <label><span>HIGH</span><input id="djEqBHigh" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBHigh">0 dB</b></label>
-    <label><span>MID</span><input id="djEqBMid" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBMid">0 dB</b></label>
-    <label><span>LOW</span><input id="djEqBLow" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBLow">0 dB</b></label>
+   <div class="djChannelPanel">
+    <div class="djPanelHeading">CHANNEL 2 • DECK B</div>
+    <div class="djPanelControls">
+     <label><span>GAIN</span><input id="djGainB" type="range" min="0" max="2" step=".01" value="1"><b id="djValGainB">100%</b></label>
+     <label><span>HIGH</span><input id="djEqBHigh" type="range" min="-15" max="15" step="1" value="0"><b id="djValBHigh">0 dB</b></label>
+     <label><span>MID HIGH</span><input id="djEqBMidHigh" type="range" min="-15" max="15" step="1" value="0"><b id="djValBMidHigh">0 dB</b></label>
+     <label><span>MID LOW</span><input id="djEqBMidLow" type="range" min="-15" max="15" step="1" value="0"><b id="djValBMidLow">0 dB</b></label>
+     <label><span>GRAVE</span><input id="djEqBLow" type="range" min="-15" max="15" step="1" value="0"><b id="djValBLow">0 dB</b></label>
+    </div>
    </div>
    <div class="channelMeter"><span>LEVEL</span><div class="ledMeter" id="djMeterB"></div><small>-20 -10 -5 0 +3</small></div>
   </div>
@@ -829,13 +849,15 @@ function initDjAudio(){
   for(const deck of ['A','B']){
    if(djNodes[deck])continue;
    const src=djCtx.createMediaElementSource(djAudio[deck]);
-   const low=djCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=100;
-   const mid=djCtx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=0.8;
-   const high=djCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=8000;
-   const gain=djCtx.createGain();
+   const channelGain=djCtx.createGain();channelGain.gain.value=1;
+   const high=djCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=10000;
+   const midHigh=djCtx.createBiquadFilter();midHigh.type='peaking';midHigh.frequency.value=4000;midHigh.Q.value=1;
+   const midLow=djCtx.createBiquadFilter();midLow.type='peaking';midLow.frequency.value=250;midLow.Q.value=1;
+   const low=djCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=80;
+   const outputGain=djCtx.createGain();
    const analyser=djCtx.createAnalyser();analyser.fftSize=256;
-   src.connect(low);low.connect(mid);mid.connect(high);high.connect(gain);gain.connect(analyser);analyser.connect(djCtx.destination);
-   djEqFilters[deck]=[low,mid,high];djAnalysers[deck]=analyser;djNodes[deck]={src,gain};
+   src.connect(channelGain);channelGain.connect(high);high.connect(midHigh);midHigh.connect(midLow);midLow.connect(low);low.connect(outputGain);outputGain.connect(analyser);analyser.connect(djCtx.destination);
+   djEqFilters[deck]=[high,midHigh,midLow,low];djAnalysers[deck]=analyser;djNodes[deck]={src,gain:outputGain,channelGain};
   }
   djWebAudioReady=true;animateDjMeters();updateDjCross();return true;
  }catch(err){
@@ -1007,11 +1029,18 @@ function buildDjMeters(){
 }
 buildDjMeters();
 function updateDjEq(deck,band,value){
- const idx={LOW:0,MID:1,HIGH:2}[band];
- const el=document.getElementById('djEq'+deck+band);
- document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
- el.style.background='conic-gradient(from 225deg,#1e2934,#687887,#111923,#aeb9c2,#26313b)';
- if(djEqFilters[deck][idx]&&djCtx)djEqFilters[deck][idx].gain.setTargetAtTime(Number(value),djCtx.currentTime,.025);
+ const idx={HIGH:0,MIDHIGH:1,MIDLOW:2,LOW:3}[band];
+ const el=document.getElementById('djEq'+deck+(band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low'));
+ const readout=document.getElementById('djVal'+deck+(band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low'));
+ if(readout)readout.textContent=(Number(value)>0?'+':'')+value+' dB';
+ if(el)el.style.accentColor='#087ed0';
+ if(idx!==undefined&&djEqFilters[deck][idx]&&djCtx)djEqFilters[deck][idx].gain.setTargetAtTime(Number(value),djCtx.currentTime,.025);
+}
+function updateDjChannelGain(deck,value){
+ const gain=Math.max(0,Math.min(2,Number(value)));
+ const readout=document.getElementById('djValGain'+deck);
+ if(readout)readout.textContent=Math.round(gain*100)+'%';
+ if(djNodes[deck]?.channelGain&&djCtx)djNodes[deck].channelGain.gain.setTargetAtTime(gain,djCtx.currentTime,.02);
 }
 function animateDjMeters(){
  if(!djCtx)return;
@@ -1025,21 +1054,26 @@ function animateDjMeters(){
  }
  requestAnimationFrame(animateDjMeters);
 }
-['A','B'].forEach(deck=>['High','Mid','Low'].forEach(band=>{
- const key=band.toUpperCase();document.getElementById('djEq'+deck+key).addEventListener('input',e=>updateDjEq(deck,key,e.target.value));
-}));
+['A','B'].forEach(deck=>{
+ ['High','MidHigh','MidLow','Low'].forEach(band=>{
+  const key=band.toUpperCase();
+  document.getElementById('djEq'+deck+band).addEventListener('input',e=>updateDjEq(deck,key,e.target.value));
+ });
+ document.getElementById('djGain'+deck).addEventListener('input',e=>updateDjChannelGain(deck,e.target.value));
+});
 </script>
 <script>
 /* Corrige a aplicação dos EQs mesmo quando regulados antes de carregar uma faixa */
 function applyDjEqValues(){
  for(const deck of ['A','B']){
-  const bands=['LOW','MID','HIGH'];
+  const bands=['HIGH','MIDHIGH','MIDLOW','LOW'];
   bands.forEach((band,index)=>{
-   const input=document.getElementById('djEq'+deck+band);
-   const value=Number(input.value);
+   const suffix=band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low';
+   const input=document.getElementById('djEq'+deck+suffix),value=Number(input.value);
    if(djEqFilters[deck][index]&&djCtx)djEqFilters[deck][index].gain.setValueAtTime(value,djCtx.currentTime);
-   document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
+   document.getElementById('djVal'+deck+suffix).textContent=(value>0?'+':'')+value+' dB';
   });
+  updateDjChannelGain(deck,document.getElementById('djGain'+deck).value);
  }
 }
 function syncSoundChannelsToDj(){
@@ -1049,10 +1083,13 @@ function syncSoundChannelsToDj(){
   document.getElementById('djVol'+deck).value=String(volume);
   document.getElementById('djAuxVol'+deck).value=String(volume);
   document.getElementById('djAuxVal'+deck).textContent=Math.round(volume*100)+'%';
-  const mapped={HIGH:values[1],MID:(Number(values[2])+Number(values[3]))/2,LOW:values[4]};
-  for(const band of ['HIGH','MID','LOW']){
-   const value=Math.max(-12,Math.min(12,Math.round(Number(mapped[band]))));
-   document.getElementById('djEq'+deck+band).value=String(value);
+  const mapped={HIGH:values[1],MIDHIGH:values[2],MIDLOW:values[3],LOW:values[4]};
+  document.getElementById('djGain'+deck).value=String(Math.max(0,Math.min(2,Number(values[0]))));
+  updateDjChannelGain(deck,values[0]);
+  for(const band of ['HIGH','MIDHIGH','MIDLOW','LOW']){
+   const suffix=band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low';
+   const value=Math.max(-15,Math.min(15,Math.round(Number(mapped[band]))));
+   document.getElementById('djEq'+deck+suffix).value=String(value);
    updateDjEq(deck,band,value);
   }
  }
