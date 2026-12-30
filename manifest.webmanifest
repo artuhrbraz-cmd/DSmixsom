@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "DSmixsom — Simulador de Som Automotivo",
+  "name": "DSmixsom — Mesa de Som e Mesa de DJ",
   "short_name": "DSmixsom",
-  "description": "Simulador de mesa de som automotivo CLOF22 com reprodução de músicas locais e processamento de áudio.",
-  "start_url": "./?v=14",
+  "description": "Mesa de som automotivo e mesa de DJ com dois decks independentes.",
+  "start_url": "./?v=15",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
