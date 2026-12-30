@@ -412,6 +412,19 @@ input[type="range"]{
  #djStatus{font-size:8px;margin:4px 0 0}
 }
 
+/* Mesa auxiliar de 2 canais + master geral */
+.djAuxMixer{flex:0 0 auto;border:1px solid #9eacbb;border-radius:12px;background:linear-gradient(145deg,#f4f7fa,#c8d1db);color:#172433;padding:7px 9px;box-shadow:inset 0 1px 0 #fff,0 5px 16px #0007}
+.djAuxTitle{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;font-weight:1000;letter-spacing:.13em;color:#1b2a3a;margin-bottom:5px}
+.djAuxTitle small{font-size:7px;color:#52677d;letter-spacing:.08em}
+.djAuxBody{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;align-items:center}
+.djAuxChannel,.djAuxMaster{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.djAuxChannel b,.djAuxMaster b{font-size:8px;letter-spacing:.08em;color:#1b2b3c}
+.djAuxChannel span{font-size:6px;font-weight:900;color:#647b92}
+.djAuxChannel input,.djAuxMaster input{width:100%;height:19px;accent-color:#087ed0;touch-action:pan-x}
+.djAuxMaster{border-left:1px solid #9eacbb;padding-left:8px}
+.djAuxMaster input{accent-color:#c14c9c}
+.djAuxBody output{font-size:8px;font-weight:900;color:#1b4168;font-variant-numeric:tabular-nums}
+@media(max-height:700px){.djAuxMixer{padding:4px 7px}.djAuxTitle{margin-bottom:2px;font-size:8px}.djAuxChannel b,.djAuxMaster b{font-size:7px}.djAuxChannel input,.djAuxMaster input{height:15px}}
 /* DSmixsom v36 — DJ portrait-first, responsive on compact and large screens */
 #djMode:not(.modeHidden){position:fixed;inset:0;z-index:50;width:100vw;max-width:none;height:100vh;height:100dvh;min-height:0;padding:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overflow:hidden;display:flex;flex-direction:column;gap:clamp(4px,.7dvh,8px)}
 #djMode:not(.modeHidden) .djHeader{flex:0 0 auto;min-height:clamp(30px,5dvh,44px);gap:5px}
@@ -599,6 +612,14 @@ input[type="range"]{
    </div>
    <div class="channelMeter"><span>LEVEL</span><div class="ledMeter" id="djMeterB"></div><small>-20 -10 -5 0 +3</small></div>
   </div>
+ </div>
+</section>
+<section class="djAuxMixer" aria-label="Mesa auxiliar de volumes">
+ <div class="djAuxTitle">MESA AUXILIAR <small>VOLUME DOS CANAIS</small></div>
+ <div class="djAuxBody">
+  <label class="djAuxChannel"><b>CHANNEL A</b><span>DECK A</span><input id="djAuxVolA" type="range" min="0" max="1" step=".01" value="1"><output id="djAuxValA">100%</output></label>
+  <label class="djAuxChannel"><b>CHANNEL B</b><span>DECK B</span><input id="djAuxVolB" type="range" min="0" max="1" step=".01" value="1"><output id="djAuxValB">100%</output></label>
+  <label class="djAuxMaster"><b>MASTER VOLUME</b><input id="djAuxMaster" type="range" min="0" max="1" step=".01" value=".8"><output id="djAuxMasterVal">80%</output></label>
  </div>
 </section>
  <audio id="djAudioA" playsinline preload="metadata"></audio><audio id="djAudioB" playsinline preload="metadata"></audio>
@@ -827,8 +848,9 @@ function updateDjCross(){
  const x=Math.max(0,Math.min(1,Number(document.getElementById('djCross').value)/100));
  const volumeA=Math.max(0,Math.min(1,Number(document.getElementById('djVolA').value)));
  const volumeB=Math.max(0,Math.min(1,Number(document.getElementById('djVolB').value)));
- const gainA=Math.cos(x*Math.PI/2)*volumeA;
- const gainB=Math.sin(x*Math.PI/2)*volumeB;
+ const master=Math.max(0,Math.min(1,Number(document.getElementById('djAuxMaster')?.value??.8)));
+ const gainA=Math.cos(x*Math.PI/2)*volumeA*master;
+ const gainB=Math.sin(x*Math.PI/2)*volumeB*master;
  /* Mantém os dois decks audíveis no caminho nativo e deixa o ganho
     individual/crossfader sob controle do grafo quando ele estiver pronto. */
  if(djWebAudioReady&&djCtx&&djNodes.A&&djNodes.B){
@@ -923,7 +945,7 @@ for(const deck of ['A','B']){
  djAudio[deck].addEventListener('waiting',()=>{document.getElementById('djState'+deck).textContent='CARREGANDO ÁUDIO…';});
  djAudio[deck].addEventListener('error',()=>{document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='ERRO NO ÁUDIO';document.getElementById('djStatus').textContent='Erro de leitura no Deck '+deck+' (código '+(djAudio[deck].error?djAudio[deck].error.code:'?')+').';});
  document.getElementById('djCue'+deck).onclick=()=>{const a=djAudio[deck];a.pause();a.currentTime=0;document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='CUE • INÍCIO';};
- document.getElementById('djVol'+deck).oninput=()=>updateDjCross();
+ document.getElementById('djVol'+deck).oninput=()=>{const aux=document.getElementById('djAuxVol'+deck);aux.value=document.getElementById('djVol'+deck).value;document.getElementById('djAuxVal'+deck).textContent=Math.round(Number(aux.value)*100)+'%';updateDjCross();};
  djAudio[deck].ontimeupdate=()=>{
   checkDjAutoEnd(deck);
   const a=djAudio[deck],dur=a.duration||0;
@@ -934,6 +956,21 @@ for(const deck of ['A','B']){
  djAudio[deck].onended=()=>{document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='FINALIZADA';};
  document.getElementById('djSeek'+deck).oninput=e=>{const a=djAudio[deck];if(a.duration)a.currentTime=Number(e.target.value)/1000*a.duration;};
 }
+function syncAuxChannel(deck){
+ const input=document.getElementById('djAuxVol'+deck),output=document.getElementById('djAuxVal'+deck);
+ const deckInput=document.getElementById('djVol'+deck);
+ const value=Math.max(0,Math.min(1,Number(input.value)));
+ deckInput.value=String(value);output.textContent=Math.round(value*100)+'%';updateDjCross();
+}
+for(const deck of ['A','B']){
+ const aux=document.getElementById('djAuxVol'+deck);
+ aux.addEventListener('input',()=>syncAuxChannel(deck));
+}
+const auxMaster=document.getElementById('djAuxMaster');
+auxMaster.addEventListener('input',()=>{
+ document.getElementById('djAuxMasterVal').textContent=Math.round(Number(auxMaster.value)*100)+'%';
+ updateDjCross();
+});
 document.getElementById('djCross').oninput=updateDjCross;
 document.getElementById('refreshSound').onclick=refreshApp;
 document.getElementById('refreshDj').onclick=refreshApp;
@@ -1010,6 +1047,8 @@ function syncSoundChannelsToDj(){
   const c=deck==='A'?0:1,values=channelValues[c];
   const volume=Math.max(0,Math.min(1,Number(values[0])));
   document.getElementById('djVol'+deck).value=String(volume);
+  document.getElementById('djAuxVol'+deck).value=String(volume);
+  document.getElementById('djAuxVal'+deck).textContent=Math.round(volume*100)+'%';
   const mapped={HIGH:values[1],MID:(Number(values[2])+Number(values[3]))/2,LOW:values[4]};
   for(const band of ['HIGH','MID','LOW']){
    const value=Math.max(-12,Math.min(12,Math.round(Number(mapped[band]))));
