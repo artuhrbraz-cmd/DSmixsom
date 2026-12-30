@@ -531,7 +531,7 @@ input[type="range"]{
   <div class="djMasterStrip">
    <div class="masterLabel">MASTER</div>
    <div class="masterLed" id="djMasterLed"></div>
-   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="autoCrossControls"><button type="button" id="djAutoCross">▶ TRANSIÇÃO AUTOMÁTICA</button><label>DURAÇÃO <select id="djAutoDuration"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
+   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="autoCrossControls"><button type="button" id="djAutoCross">▶ AUTO NO FIM DA FAIXA</button><label>DURAÇÃO <select id="djAutoDuration"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
    <div class="masterReadout" id="djStatus">LOAD TRACKS TO MIX</div>
   </div>
   <div class="djStrip stripB">
@@ -1011,7 +1011,7 @@ function runDjAutoTransition(fromDeck){
 function armDjAuto(){
  if(djAutoArmed||djAutoRunning){stopDjAuto('AUTOMAÇÃO DESATIVADA');return;}
  const x=Number(document.getElementById('djCross').value);
- const fromDeck=x<50?'A':'B',toDeck=fromDeck==='A'?'B':'A';
+ const fromDeck=x<=50?'A':'B',toDeck=fromDeck==='A'?'B':'A';
  if(!djAudio[fromDeck].src||!djAudio[toDeck].src){document.getElementById('djStatus').textContent='CARREGUE UMA FAIXA NOS DOIS DECKS ANTES DE ARMAR A TRANSIÇÃO.';return;}
  djAutoTriggered={A:false,B:false};djAutoArmed=true;setDjAutoButton();
  document.getElementById('djStatus').textContent='AUTOMAÇÃO ARMADA • DECK '+fromDeck+' → '+toDeck+' • VAI COMEÇAR NOS ÚLTIMOS '+document.getElementById('djAutoDuration').value+' SEGUNDOS.';
