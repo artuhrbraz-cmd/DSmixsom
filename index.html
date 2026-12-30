@@ -821,9 +821,13 @@ for(const deck of ['A','B']){
       Assim, uma falha de EQ/crossfader não bloqueia a música. */
    let resumeTask=Promise.resolve();
    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-   if(AudioContextClass){
-    if(!djCtx)djCtx=new AudioContextClass();
-    if(djCtx.state!=='running')resumeTask=djCtx.resume();
+   try{
+    if(AudioContextClass){
+     if(!djCtx)djCtx=new AudioContextClass();
+     if(djCtx.state!=='running')resumeTask=djCtx.resume();
+    }
+   }catch(audioContextError){
+    resumeTask=Promise.reject(audioContextError);
    }
    const playTask=a.play();
    playButton.textContent='…';state.textContent='INICIANDO…';status.textContent='Iniciando áudio no Deck '+deck+'…';
