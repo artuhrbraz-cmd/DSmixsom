@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=23">
+<link rel="manifest" href="manifest.webmanifest?v=24">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -142,7 +142,7 @@ body{min-height:100dvh}
 .jogCore{width:35%;height:35%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5c718c,#101a28);border:2px solid #91a8c5;font-size:18px;font-weight:900}
 .djTrack{font-size:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e5efff;font-weight:800;min-height:13px}.djTime{text-align:center;font-size:9px;color:#90b7df;font-variant-numeric:tabular-nums}
 .djSeek{width:100%;accent-color:#3d9dff}.deckB .djSeek{accent-color:#b77bfa}
-.djButtons{display:flex;gap:5px}.djButtons button{flex:1;border:1px solid #315477;border-radius:7px;background:#13243a;color:#d9ecff;padding:9px 3px;font-size:9px;font-weight:900}.djButtons .djPlay{background:linear-gradient(145deg,#2489df,#14508c);font-size:15px}
+.djFileInput{display:block!important;position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}.djButtons{display:flex;gap:5px}.djButtons button{flex:1;border:1px solid #315477;border-radius:7px;background:#13243a;color:#d9ecff;padding:9px 3px;font-size:9px;font-weight:900}.djButtons .djPlay{background:linear-gradient(145deg,#2489df,#14508c);font-size:15px}
 .deckB .djButtons button{border-color:#624782;background:#281d3b;color:#f0ddff}.deckB .djButtons .djPlay{background:linear-gradient(145deg,#9b5ed1,#58338a)}
 .djDeck label{font-size:8px;color:#9eb5d0;font-weight:900;display:flex;align-items:center;gap:7px}.djDeck label input{width:100%;accent-color:#48aaff}.deckB label input{accent-color:#c184ff}
 .djMixer{border:1px solid #354b67;border-radius:14px;background:linear-gradient(145deg,#182537,#0b111b);padding:12px}
@@ -513,8 +513,8 @@ input[type="range"]{
 <section class="djMode modeHidden" id="djMode">
  <header class="djHeader"><button class="djBack" id="backHome">← MENU</button><div><b>DS<span>mixsom</span></b><small>MESA DE DJ • 2 DECKS</small></div><div class="djHeadActions"><button class="djSearch" id="djOnline">ONLINE</button><button class="rgbToggle" id="rgbToggleDj" type="button" aria-pressed="true">RGB: ON</button><button class="refreshBtn" id="refreshDj" type="button">↻ ATUALIZAR</button></div></header>
  <div class="djDecks">
-  <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogA" role="slider" aria-label="Disco do Deck A"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
-  <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogB" role="slider" aria-label="Disco do Deck B"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
+  <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogA" role="slider" aria-label="Disco do Deck A"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" class="djFileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.aiff,.caf,.flac,.ogg,.opus"></article>
+  <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogB" role="slider" aria-label="Disco do Deck B"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" class="djFileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.aiff,.caf,.flac,.ogg,.opus"></article>
  </div>
  <section class="djMixer">
  <div class="djMixerTitle"><span>DSMIXSOM</span> • PROFESSIONAL DJ MIXER <i>● POWER</i></div>
@@ -722,7 +722,7 @@ document.getElementById('onlineSearch').addEventListener('submit',async e=>{
 /* Modo DJ: dois players independentes com crossfader de áudio real */
 let djCtx=null,djModeActive=false,djTargetDeck='A';
 const djAudio={A:document.getElementById('djAudioA'),B:document.getElementById('djAudioB')};
-const djNodes={};
+const djNodes={},djObjectUrls={A:null,B:null};
 async function refreshApp(){
  const buttons=[document.getElementById('refreshSound'),document.getElementById('refreshDj')].filter(Boolean);
  buttons.forEach(b=>{b.disabled=true;b.textContent='ATUALIZANDO…'});
@@ -763,10 +763,28 @@ function updateDjCross(){
  djNodes.B.gain.gain.setTargetAtTime(Math.sin(x*Math.PI/2)*Number(document.getElementById('djVolB').value),djCtx.currentTime,.02);
 }
 function loadDjFile(deck,file){
- if(!file)return;initDjAudio();const a=djAudio[deck];a.src=URL.createObjectURL(file);a.load();
- document.getElementById('djTrack'+deck).textContent=file.name;
- document.getElementById('djState'+deck).textContent='FAIXA CARREGADA';
- document.getElementById('djStatus').textContent='Deck '+deck+' carregado. Você pode iniciar a reprodução.';
+ if(!file)return;
+ const a=djAudio[deck],status=document.getElementById('djStatus');
+ try{
+  if(djObjectUrls[deck])URL.revokeObjectURL(djObjectUrls[deck]);
+  djObjectUrls[deck]=URL.createObjectURL(file);
+  a.pause();a.removeAttribute('crossorigin');a.src=djObjectUrls[deck];a.load();
+  document.getElementById('djTrack'+deck).textContent=file.name;
+  document.getElementById('djState'+deck).textContent='CARREGANDO…';
+  status.textContent='Carregando '+file.name+' no Deck '+deck+'…';
+  a.addEventListener('loadedmetadata',function ready(){
+   a.removeEventListener('loadedmetadata',ready);
+   document.getElementById('djState'+deck).textContent='FAIXA CARREGADA';
+   status.textContent='Deck '+deck+' pronto • '+file.name;
+  });
+  a.addEventListener('error',function failed(){
+   document.getElementById('djState'+deck).textContent='ERRO NO ARQUIVO';
+   status.textContent='Não foi possível ler este áudio. Tente MP3, M4A ou WAV.';
+  },{once:true});
+ }catch(err){
+  document.getElementById('djState'+deck).textContent='FALHA AO CARREGAR';
+  status.textContent='Falha ao abrir o arquivo no Deck '+deck+'. Escolha outro arquivo de áudio.';
+ }
 }
 function loadDjUrl(deck,url,name){
  initDjAudio();const a=djAudio[deck];a.crossOrigin='anonymous';a.src=url;a.load();
@@ -775,8 +793,9 @@ function loadDjUrl(deck,url,name){
  document.getElementById('djStatus').textContent='Prévia online carregada no Deck '+deck+'.';
 }
 for(const deck of ['A','B']){
- document.getElementById('djLoad'+deck).onclick=()=>document.getElementById('djFile'+deck).click();
- document.getElementById('djFile'+deck).onchange=e=>loadDjFile(deck,e.target.files[0]);
+ const picker=document.getElementById('djFile'+deck);
+ document.getElementById('djLoad'+deck).addEventListener('click',e=>{e.preventDefault();try{picker.click();}catch(err){document.getElementById('djStatus').textContent='Não foi possível abrir os arquivos. Tente pelo Safari.';}});
+ picker.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)loadDjFile(deck,file);picker.value='';});
  document.getElementById('djPlay'+deck).onclick=async()=>{
   const a=djAudio[deck];if(!a.src){document.getElementById('djFile'+deck).click();return;}
   initDjAudio();await djCtx.resume();
