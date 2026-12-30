@@ -725,6 +725,7 @@ document.getElementById('backHomeSound').onclick=()=>{
  document.getElementById('djMode').classList.add('modeHidden');
  document.getElementById('homeMenu').classList.remove('modeHidden');
  djModeActive=false;
+ requestModeOrientation('sound');
 };
 document.getElementById('shareApp').onclick=async()=>{
  const shareData={title:'DSmixsom',text:'Conheça o DSmixsom: simulador de mesa de som e mesa de DJ.',url:'https://artuhrbraz-cmd.github.io/DSmixsom/'};
