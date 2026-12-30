@@ -254,6 +254,15 @@ body{min-height:100dvh}
  <div class="actions"><button class="action" id="reset">↺ RESETAR CONTROLES</button><button class="action" id="mute">◉ MUTE MASTER</button></div>
  <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
 </main>
+<section class="djMode modeHidden" id="djMode">
+ <header class="djHeader"><button class="djBack" id="backHome">← MENU</button><div><b>DS<span>mixsom</span></b><small>MESA DE DJ • 2 DECKS</small></div><button class="djSearch" id="djOnline">ONLINE</button></header>
+ <div class="djDecks">
+  <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
+  <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
+ </div>
+ <section class="djMixer"><div class="djMixerTitle">MIXER CENTRAL</div><div class="djCrossLabels"><span>DECK A</span><b>CROSSFADER</b><span>DECK B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="djCrossEnds"><span>A ◀</span><span>▶ B</span></div><p id="djStatus">Carregue uma música em cada deck para começar a mixar.</p></section>
+ <audio id="djAudioA" playsinline preload="metadata"></audio><audio id="djAudioB" playsinline preload="metadata"></audio>
+</section>
 <script>
 const audio=document.getElementById('audio'), fileInput=document.getElementById('file');
 let ctx, source, splitter, merger, analyserL, analyserR, masterGain, muted=false, previousMaster=.8;
