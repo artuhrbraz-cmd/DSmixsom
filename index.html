@@ -834,10 +834,10 @@ for(const deck of ['A','B']){
    status.textContent='Erro no Deck '+deck+': '+(err&&err.message?err.message:'não foi possível iniciar o áudio');
   }
  };
- a.addEventListener('playing',()=>{playButton.textContent='Ⅱ';state.textContent='TOCANDO';});
- a.addEventListener('pause',()=>{playButton.textContent='▶';if(!a.ended&&a.currentTime>0)state.textContent='PAUSADO';});
- a.addEventListener('waiting',()=>{state.textContent='CARREGANDO ÁUDIO…';});
- a.addEventListener('error',()=>{playButton.textContent='▶';state.textContent='ERRO NO ÁUDIO';status.textContent='Erro de leitura no Deck '+deck+' (código '+(a.error?a.error.code:'?')+').';});
+ djAudio[deck].addEventListener('playing',()=>{document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';});
+ djAudio[deck].addEventListener('pause',()=>{document.getElementById('djPlay'+deck).textContent='▶';if(!djAudio[deck].ended&&djAudio[deck].currentTime>0)document.getElementById('djState'+deck).textContent='PAUSADO';});
+ djAudio[deck].addEventListener('waiting',()=>{document.getElementById('djState'+deck).textContent='CARREGANDO ÁUDIO…';});
+ djAudio[deck].addEventListener('error',()=>{document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='ERRO NO ÁUDIO';document.getElementById('djStatus').textContent='Erro de leitura no Deck '+deck+' (código '+(djAudio[deck].error?djAudio[deck].error.code:'?')+').';});
  document.getElementById('djCue'+deck).onclick=()=>{const a=djAudio[deck];a.pause();a.currentTime=0;document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='CUE • INÍCIO';};
  document.getElementById('djVol'+deck).oninput=()=>updateDjCross();
  djAudio[deck].ontimeupdate=()=>{
