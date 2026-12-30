@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=25">
+<link rel="manifest" href="manifest.webmanifest?v=26">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -903,9 +903,12 @@ function applyDjEqValues(){
 }
 const originalInitDjAudio=initDjAudio;
 initDjAudio=function(){
- originalInitDjAudio();
- applyDjEqValues();
- updateDjCross();
+ const ready=originalInitDjAudio();
+ if(ready){
+  applyDjEqValues();
+  updateDjCross();
+ }
+ return ready;
 };
 let djAutoFrame=0,djAutoRunning=false;
 function stopDjAuto(reason='CONTROLE MANUAL'){
