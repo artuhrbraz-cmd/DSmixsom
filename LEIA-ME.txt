@@ -1,0 +1,36 @@
+DSmixsom — pacote pronto para GitHub Pages
+
+IMPORTANTE: envie o CONTEÚDO desta pasta para a raiz do repositório:
+https://github.com/artuhrbraz-cmd/DSmixsom
+
+Estrutura:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icons/icon-192.png
+- icons/icon-512.png
+- assets/banner.png
+- assets/brand-mockup.png
+- README.md
+
+PUBLICAÇÃO PELO GITHUB
+1. Abra o repositório no GitHub.
+2. Use Add file > Upload files.
+3. Extraia este ZIP e envie os arquivos e pastas que estão dentro dele (não envie a pasta externa DSmixsom-publicacao).
+4. Faça Commit changes na branch main.
+5. Abra Settings > Pages.
+6. Em Build and deployment, selecione Deploy from a branch.
+7. Selecione main e / (root), depois Save.
+8. Aguarde a publicação.
+
+ENDEREÇO ESPERADO:
+https://artuhrbraz-cmd.github.io/DSmixsom/
+
+INSTALAÇÃO
+- iPhone: abrir no Safari > Compartilhar > Adicionar à Tela de Início.
+- Android: abrir no Chrome > Instalar aplicativo / Adicionar à tela inicial.
+
+ÁUDIO EM SEGUNDO PLANO
+A versão inclui Media Session para metadados e controles de mídia compatíveis, além de retomada do contexto de áudio ao voltar ao app. O iOS pode suspender PWAs e Web Audio em segundo plano; portanto, áudio contínuo com DSP não é garantido em todos os aparelhos. Para garantir áudio em segundo plano com DSP, será necessária uma versão iOS nativa com a capability de áudio em background.
+
+As músicas escolhidas pelo usuário permanecem locais no aparelho e não são incluídas no cache offline.

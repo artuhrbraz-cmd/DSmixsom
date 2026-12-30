@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DSmixsom">
+<meta name="apple-touch-fullscreen" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DSmixsom — Simulador de Som Automotivo</title>
+<style>
+:root{--blue:#3b8cff;--cyan:#4bcaff;--panel:#eef1f5;--ink:#101722;--dark:#101722}
+*{box-sizing:border-box} body{margin:0;background:#080b12;color:#f5f7fb;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:min(100%,520px);padding:12px 10px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 7px 12px;color:#aeb9ca;font-size:12px;letter-spacing:.12em}
+.brand{font-weight:900;color:#fff;font-size:17px;letter-spacing:.04em}.pill{border:1px solid #26344b;border-radius:20px;padding:7px 12px;background:#111a29}
+.console{background:linear-gradient(145deg,#f8f9fb,#d9dee6);color:#111827;border-radius:30px;padding:15px 12px 18px;border:4px solid #9da7b6;box-shadow:0 18px 50px #0009,inset 0 2px 5px #fff;overflow:hidden}
+.header{display:flex;justify-content:space-between;align-items:center;margin:3px 4px 16px}.filebtn{border:3px solid #111827;background:#f8fafc;border-radius:12px;padding:10px 14px;font-weight:900;font-size:20px;color:#111827;box-shadow:inset 0 0 0 2px #d4d9e1;cursor:pointer}.filebtn small{font-size:12px;display:block;font-weight:600}.model{font-size:30px;font-weight:1000;font-style:italic;letter-spacing:-2px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 3px 15px}.ioBox{border:2px solid #303944;border-radius:15px;padding:8px 7px;display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center}.ioBox strong{grid-column:1/-1;font-size:12px}.jack{height:44px;width:44px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 10%,#aab2bd 22%,#424b58 45%,#111827 62%,#aab2bd 70%,#e5e7eb 76%);border:2px solid #8d97a4;box-shadow:0 2px 3px #fff}.jack.red{background:radial-gradient(circle at 35% 30%,#fff 0 10%,#ff9c9c 20%,#c61d35 43%,#5b0a18 58%,#d7dce3 68%,#fff 76%)}
+.mixer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.channel{background:linear-gradient(90deg,#182230,#0c1420);border:2px solid #26384e;border-radius:13px;padding:8px 6px 12px;color:#f5f8ff;box-shadow:inset 0 0 12px #000;min-width:0}.chname{text-align:center;font-weight:900;letter-spacing:.12em;color:#a8c8ff;margin-bottom:4px;font-size:12px}.knobrow{display:flex;flex-direction:column;align-items:center;margin:8px 0 13px}.knoblabel{font-size:12px;font-weight:800;letter-spacing:.04em;color:#e4edf9;margin-bottom:4px}.knob{width:62px;height:62px;border-radius:50%;border:5px solid #273b54;background:radial-gradient(circle at 35% 28%,#657487 0 4%,#1c2735 25%,#080d14 68%,#35465b 75%,#0b111b 83%);box-shadow:0 0 0 2px #070b12,0 0 12px #278dff88,inset 0 3px 7px #91a9c7;position:relative;touch-action:none;cursor:ns-resize}.knob:after{content:"";position:absolute;width:5px;height:20px;border-radius:4px;background:#f4f7fb;left:calc(50% - 2.5px);top:5px;transform-origin:50% 26px;transform:rotate(var(--angle,0deg));box-shadow:0 0 4px #fff}.knobval{font-size:10px;color:#91a8c6;margin-top:3px;font-variant-numeric:tabular-nums}
+.lower{display:grid;grid-template-columns:1fr 1.05fr;gap:10px;margin-top:12px}.player{background:linear-gradient(#e9edf3,#cbd3de);border:1px solid #aab4c1;border-radius:14px;padding:10px;color:#111827;display:flex;flex-direction:column;justify-content:center;gap:10px}.track{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:15px}.controls{display:flex;justify-content:center;align-items:center;gap:8px}.control{width:39px;height:39px;border-radius:50%;border:2px solid #24528e;color:#071a35;background:linear-gradient(145deg,#b9dcff,#3477d4 60%,#12366d);font-size:17px;font-weight:900;box-shadow:0 3px 6px #26364c;cursor:pointer}.control.play{width:54px;height:54px;font-size:22px}.time{font-size:10px;text-align:center;color:#26374e;font-variant-numeric:tabular-nums}
+.master{background:#f3f5f8;border:2px solid #29323d;border-radius:13px;padding:10px;display:grid;grid-template-columns:1fr 1.1fr;gap:8px;align-items:center}.meter{display:flex;gap:5px;justify-content:center}.metercol{display:flex;flex-direction:column;gap:5px}.led{width:17px;height:17px;border-radius:50%;background:#33413d;border:2px solid #8c969d;box-shadow:inset 0 0 5px #0008}.led.on.green{background:#31d58a;box-shadow:0 0 9px #31d58a}.led.on.yellow{background:#e8d74b;box-shadow:0 0 9px #e8d74b}.led.on.red{background:#f34c5b;box-shadow:0 0 10px #f34c5b}
+.faderwrap{display:flex;flex-direction:column;align-items:center;gap:7px}.fader{appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:34px;height:160px;accent-color:#18202b;touch-action:pan-y}.masterlabel{font-size:10px;font-weight:800;text-align:center}
+.status{margin-top:10px;background:#0b1930;color:#8fc5ff;border:1px solid #31547e;border-radius:8px;padding:10px;text-align:center;font-size:11px;letter-spacing:.06em;min-height:35px}.foot{text-align:center;color:#697789;font-size:10px;margin-top:12px;font-weight:700}
+.actions{display:flex;gap:8px;margin-top:10px}.action{flex:1;border:1px solid #34465f;background:#121d2c;color:#eaf3ff;border-radius:9px;padding:10px 6px;font-weight:700;font-size:11px}
+input[type=file]{display:none}button:active{transform:scale(.97)}
+@media(min-width:420px){.knob{width:70px;height:70px}.knob:after{transform-origin:50% 30px}.channel{padding:10px 8px}.knobrow{margin:10px 0 15px}}
+
+/* CLOF22: painel compacto inspirado na referência enviada */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+body{min-height:100dvh}
+.app{height:100dvh;width:min(100%,520px);padding:5px 7px max(5px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.top{flex:0 0 auto;padding:2px 5px 4px;font-size:10px}
+.brand{font-size:14px}.pill{padding:5px 8px;font-size:9px}
+.console{flex:1 1 auto;min-height:0;padding:8px 7px 7px;border-radius:23px;display:flex;flex-direction:column;gap:5px}
+.header{flex:0 0 auto;margin:0 2px 3px;min-height:42px}
+.filebtn{padding:6px 9px;font-size:15px;border-width:2px;border-radius:9px}
+.filebtn small{font-size:8px}.model{font-size:24px}
+.io{flex:0 0 auto;gap:6px;margin:0 1px 2px}
+.ioBox{padding:4px;gap:3px;border-radius:11px}
+.ioBox strong{font-size:10px}.ioBox>div{font-size:9px!important}
+.jack{width:29px;height:29px}.jack.red{margin-top:3px!important}
+.mixer{flex:1 1 auto;min-height:0;gap:6px}
+.channel{min-height:0;padding:5px 4px 4px;border-radius:10px;display:flex;flex-direction:column}
+.chname{font-size:9px;margin:0 0 2px}
+.knobs{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:0}
+.knobrow{margin:0;min-height:0;gap:0;justify-content:center}
+.knoblabel{font-size:9px;margin:0}
+.knob{width:clamp(29px,7.1vw,39px);height:clamp(29px,7.1vw,39px);border-width:3px}
+.knob:after{width:3px;height:11px;left:calc(50% - 1.5px);top:3px;transform-origin:50% 14px}
+.knobval{font-size:7px;margin:0}
+.lower{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,24vw,126px);gap:6px;margin:0;min-height:122px;min-width:0;width:100%;overflow:hidden}
+.player{min-width:0;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;padding:5px;gap:4px;border-radius:10px;justify-content:space-around}
+.playerTop{display:flex;justify-content:space-between;align-items:center;gap:3px}
+.lcd{display:block;width:100%;height:34px;min-height:34px;max-height:34px;flex:0 0 34px;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#06152b,#0c2c55);border:2px solid #0a1728;box-shadow:inset 0 0 0 2px #234b79;border-radius:6px;color:#8fcaff;text-align:center;padding:5px 3px;font-size:7px;line-height:1.15;letter-spacing:.08em}
+.lcd strong{font-size:9px}
+.channelSwitch{display:flex;align-items:center;justify-content:center;gap:7px;color:#53677e;font-size:7px;font-weight:900}
+#md1{background:linear-gradient(#9ed0ff,#397dc9);color:#09284e;border-radius:50%;width:28px;height:28px;padding:0;border:2px solid #4779b2}
+.mini{border:1px solid #28466d;background:#0e1b2c;color:#b8d8ff;border-radius:5px;padding:4px 5px;font-size:7px;font-weight:900}
+.sourceTag{font-size:8px;font-weight:900;color:#1b477a;letter-spacing:.08em}
+.track{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;min-height:12px}
+.controls{gap:5px;flex:0 0 auto;min-width:0}.control{width:30px;height:30px;font-size:13px}.control.play{width:41px;height:41px;font-size:17px}
+.time{font-size:9px}
+.playlistInfo{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;text-align:center;color:#315276;font-weight:800;letter-spacing:.03em}
+.master{min-width:0;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;padding:5px;gap:4px;border-radius:10px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.masterlabel{font-size:8px}
+.led{width:clamp(10px,3vw,14px);height:clamp(10px,3vw,14px);border-width:1px}
+.fader{height:clamp(78px,15vh,116px);width:25px;max-width:100%;min-width:0}
+#masterVal{font-size:9px!important}
+.status{flex:0 0 auto;margin:0;padding:6px 4px;min-height:25px;font-size:9px}
+.foot{flex:0 0 auto;margin:0;font-size:8px}
+.actions{flex:0 0 auto;margin:0;gap:5px}
+.action{padding:7px 4px;font-size:9px}
+@media(max-width:380px){.lower{grid-template-columns:minmax(0,1fr) 102px}.master{padding:4px;gap:2px}.masterlabel{font-size:7px}.led{width:10px;height:10px}.fader{width:21px}.controls{gap:3px}.control{width:27px;height:27px}.control.play{width:37px;height:37px}.lcd{height:30px;min-height:30px;max-height:30px;flex-basis:30px}}
+@media(max-height:720px){
+ .app{gap:3px;padding-top:3px}
+ .top{display:none}
+ .console{padding:5px;gap:3px}
+ .header{min-height:34px}
+ .io{margin-bottom:0}
+ .lower{min-height:100px}
+ .fader{height:75px}
+ .status{min-height:20px;padding:3px}
+ .foot{display:none}
+ .actions{display:none}
+ .knob{width:27px;height:27px}
+ .knob:after{height:9px;transform-origin:50% 12px}
+ .knoblabel{font-size:8px}
+}
+@media(min-width:430px){
+ .knob{width:clamp(34px,7vw,43px);height:clamp(34px,7vw,43px)}
+}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="top"><span class="brand">DSmixsom <span style="color:#4c9dff">CLOF22</span></span><span class="pill">DSP • STEREO</span></div>
+ <section class="console">
+  <div class="header"><button class="filebtn" id="openFile">▣ ARQUIVO<small>ADICIONAR MÚSICAS / PASTA</small></button><div class="model">CLOF22</div></div>
+  <input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac" multiple>
+  <input id="folder" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac" multiple webkitdirectory directory>
+  <div class="io">
+   <div class="ioBox"><strong>IN</strong><div><div style="font-size:11px">LINE 1</div><div class="jack"></div><div class="jack red" style="margin-top:5px"></div></div><div><div style="font-size:11px">LINE 2</div><div class="jack"></div><div class="jack red" style="margin-top:5px"></div></div></div>
+   <div class="ioBox"><strong>OUT</strong><div><div style="font-size:11px">AUX</div><div class="jack"></div><div class="jack red" style="margin-top:5px"></div></div><div><div style="font-size:11px">MAIN</div><div class="jack"></div><div class="jack red" style="margin-top:5px"></div></div></div>
+  </div>
+  <div class="mixer">
+   <section class="channel" id="ch0"><div class="chname">CANAL 1 • L</div><div class="knobs"></div></section>
+   <section class="channel" id="ch1"><div class="chname">CANAL 2 • R</div><div class="knobs"></div></section>
+  </div>
+  <div class="lower">
+   <section class="player">
+    <div class="playerTop"><button class="mini" id="folderBtn">PASTA</button><span class="sourceTag">FRONT USB</span><button class="mini" id="filesBtn">MÚSICAS</button></div>
+    <div class="lcd">──────────<br><strong id="lcdText">FRONT USB</strong></div>
+    <div class="channelSwitch"><button class="mini" id="md1">MD1</button><span>MUDAR CANAL</span></div>
+    <div class="track" id="track">Nenhuma música selecionada</div>
+    <div class="controls"><button class="control" id="prev" aria-label="Anterior">◀|</button><button class="control play" id="play" aria-label="Reproduzir">▶</button><button class="control" id="next" aria-label="Próxima">▶|</button></div>
+    <div class="time" id="time">00:00 / 00:00</div>
+    <div class="playlistInfo" id="playlistInfo">PLAYLIST: 0 FAIXAS • REPETIÇÃO AUTOMÁTICA</div>
+   </section>
+   <section class="master">
+    <div><div class="masterlabel">NÍVEL DE SAÍDA</div><div class="meter"><div class="metercol" id="meterL"></div><div class="metercol" id="meterR"></div></div></div>
+    <div class="faderwrap"><input class="fader" id="master" type="range" min="0" max="1.5" step=".01" value=".8"><div class="masterlabel">MASTER VOLUME</div><div id="masterVal" style="font-size:11px">80%</div></div>
+   </section>
+  </div>
+  <div class="status" id="status">FRONT USB • AGUARDANDO ARQUIVO DE ÁUDIO</div>
+  <div class="foot">CL 22 HIGH PERFORMANCE MIXER • STEREO DSP</div>
+ </section>
+ <div class="actions"><button class="action" id="reset">↺ RESETAR CONTROLES</button><button class="action" id="mute">◉ MUTE MASTER</button></div>
+ <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
+</main>
+<script>
+const audio=document.getElementById('audio'), fileInput=document.getElementById('file');
+let ctx, source, splitter, merger, analyserL, analyserR, masterGain, muted=false, previousMaster=.8;
+const params=[
+ [{name:'GAIN',type:'gain',min:0,max:2,def:1},{name:'HIGH',type:'high',min:-15,max:15,def:0},{name:'MID HIGH',type:'midhigh',min:-15,max:15,def:0},{name:'MID LOW',type:'midlow',min:-15,max:15,def:0},{name:'MÉDIO',type:'mid',min:-15,max:15,def:0}],
+ [{name:'GAIN',type:'gain',min:0,max:2,def:1},{name:'HIGH',type:'high',min:-15,max:15,def:0},{name:'MID HIGH',type:'midhigh',min:-15,max:15,def:0},{name:'MID LOW',type:'midlow',min:-15,max:15,def:0},{name:'GRAVE',type:'low',min:-15,max:15,def:0}]
+];
+let filters=[[],[]], gains=[];
+function makeAudio(){
+ if(ctx)return;
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ source=ctx.createMediaElementSource(audio);
+ splitter=ctx.createChannelSplitter(2); merger=ctx.createChannelMerger(2);
+ source.connect(splitter);
+ for(let c=0;c<2;c++){
+  let g=ctx.createGain();g.gain.value=1;gains[c]=g;
+  let chain=g;
+  const defs=[['highpass',35,0],['lowshelf',100,0],['peaking',350,0],['peaking',1600,0],['highshelf',8000,0]];
+  defs.forEach((d,i)=>{let f=ctx.createBiquadFilter();f.type=d[0];f.frequency.value=d[1];f.Q.value= i===2||i===3?0.8:0.707;chain.connect(f);chain=f;filters[c][i]=f;});
+  let an=ctx.createAnalyser();an.fftSize=256;if(c===0)analyserL=an;else analyserR=an;
+  chain.connect(an);an.connect(merger,0,c);
+  splitter.connect(g,c);
+ }
+ masterGain=ctx.createGain();masterGain.gain.value=Number(document.getElementById('master').value);
+ merger.connect(masterGain);masterGain.connect(ctx.destination);
+}
+function setParam(c,i,v){
+ if(!ctx)return;
+ if(i===0)gains[c].gain.setTargetAtTime(v,ctx.currentTime,.015);
+ else filters[c][i-1].gain.setTargetAtTime(v,ctx.currentTime,.015);
+}
+function buildKnobs(){
+ params.forEach((arr,c)=>{
+  const root=document.querySelector(`#ch${c} .knobs`);
+  arr.forEach((p,i)=>{
+   const row=document.createElement('div');row.className='knobrow';
+   const label=document.createElement('div');label.className='knoblabel';label.textContent=p.name;
+   const knob=document.createElement('div');knob.className='knob';knob.setAttribute('role','slider');knob.setAttribute('aria-label',`Canal ${c+1} ${p.name}`);
+   const val=document.createElement('div');val.className='knobval';
+   let current=p.def;
+   function update(v){current=Math.max(p.min,Math.min(p.max,v));let pct=(current-p.min)/(p.max-p.min);knob.style.setProperty('--angle',`${-135+pct*270}deg`);val.textContent=p.type==='gain'?`${Math.round(current*100)}%`:`${current>0?'+':''}${current.toFixed(1)} dB`;knob.dataset.value=current;setParam(c,i,current);}
+   let startY=0,startVal=0;
+   knob.addEventListener('pointerdown',e=>{startY=e.clientY;startVal=current;knob.setPointerCapture(e.pointerId)});
+   knob.addEventListener('pointermove',e=>{if(!knob.hasPointerCapture(e.pointerId))return;update(startVal+(startY-e.clientY)*(p.max-p.min)/160)});
+   knob.addEventListener('wheel',e=>{e.preventDefault();update(current+(e.deltaY<0?1:-1)*(p.max-p.min)/100)},{passive:false});
+   knob.addEventListener('dblclick',()=>update(p.def));
+   row.append(label,knob,val);root.append(row);update(p.def);
+  });
+ });
+}
+buildKnobs();
+function initMeters(){['meterL','meterR'].forEach(id=>{let el=document.getElementById(id);for(let i=0;i<7;i++){let d=document.createElement('div');d.className='led';el.append(d)}})}
+initMeters();
+const folderInput=document.getElementById('folder');
+let playlist=[], playlistIndex=0, currentObjectUrl=null;
+const trackEl=document.getElementById('track'), playlistInfo=document.getElementById('playlistInfo');
+
+const mediaSessionSupported = 'mediaSession' in navigator;
+function updateMediaSession(){
+ if(!mediaSessionSupported || !playlist.length) return;
+ const item=playlist[playlistIndex];
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:item.name.replace(/\.[^.]+$/,''),
+   artist:'DSmixsom',
+   album:'CLOF22 • FRONT USB',
+   artwork:[
+    {src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},
+    {src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}
+   ]
+  });
+  navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+  navigator.mediaSession.setActionHandler('play',async()=>{makeAudio();if(ctx.state==='suspended')await ctx.resume();await audio.play();});
+  navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+  navigator.mediaSession.setActionHandler('previoustrack',()=>{if(playlist.length)playIndex(playlistIndex-1,true)});
+  navigator.mediaSession.setActionHandler('nexttrack',()=>{if(playlist.length)playIndex(playlistIndex+1,true)});
+  navigator.mediaSession.setActionHandler('seekbackward',details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10))});
+  navigator.mediaSession.setActionHandler('seekforward',details=>{audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(details.seekOffset||10))});
+  navigator.mediaSession.setPositionState?.({
+   duration:Number.isFinite(audio.duration)?audio.duration:0,
+   playbackRate:audio.playbackRate||1,
+   position:Math.min(audio.currentTime||0,Number.isFinite(audio.duration)?audio.duration:0)
+  });
+ }catch(e){}
+}
+audio.addEventListener('play',()=>{if(mediaSessionSupported)navigator.mediaSession.playbackState='playing';});
+audio.addEventListener('pause',()=>{if(mediaSessionSupported)navigator.mediaSession.playbackState='paused';});
+audio.addEventListener('timeupdate',()=>{if(mediaSessionSupported){try{navigator.mediaSession.setPositionState?.({duration:audio.duration,playbackRate:audio.playbackRate,position:audio.currentTime})}catch(e){}}});
+
+function updatePlaylistInfo(){playlistInfo.textContent=`PLAYLIST: ${playlist.length} FAIXA${playlist.length===1?'':'S'} • PRÓXIMA AUTOMÁTICA`;}
+function playIndex(index,autoplay=true){
+ if(!playlist.length)return;
+ playlistIndex=(index+playlist.length)%playlist.length;
+ const item=playlist[playlistIndex];
+ if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);
+ currentObjectUrl=URL.createObjectURL(item);
+ audio.src=currentObjectUrl;trackEl.textContent=item.name;updateMediaSession();
+ document.getElementById('status').textContent=`FAIXA ${playlistIndex+1}/${playlist.length} • ${item.name}`;
+ if(autoplay){makeAudio();ctx.resume().then(()=>audio.play()).then(()=>{document.getElementById('play').textContent='Ⅱ';document.getElementById('status').textContent='REPRODUZINDO • DSP ATIVO'}).catch(()=>{document.getElementById('status').textContent='TOQUE EM PLAY PARA INICIAR'});}
+ updatePlaylistInfo();
+}
+function loadFiles(files){
+ const valid=Array.from(files).filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|wav|aac|flac|ogg)$/i.test(f.name));
+ if(!valid.length){document.getElementById('status').textContent='NENHUM ARQUIVO DE ÁUDIO ENCONTRADO';return;}
+ playlist=valid.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{numeric:true,sensitivity:'base'}));
+ playlistIndex=0;updatePlaylistInfo();playIndex(0,true);
+}
+let md1Active=false;
+document.getElementById('md1').onclick=()=>{md1Active=!md1Active;document.getElementById('md1').style.boxShadow=md1Active?'0 0 10px #45aaff':'none';document.getElementById('lcdText').textContent=md1Active?'MD1 • ATIVO':'FRONT USB';};
+document.getElementById('openFile').onclick=()=>fileInput.click();
+document.getElementById('filesBtn').onclick=()=>fileInput.click();
+document.getElementById('folderBtn').onclick=()=>folderInput.click();
+fileInput.onchange=()=>{if(fileInput.files.length)loadFiles(fileInput.files);};
+folderInput.onchange=()=>{if(folderInput.files.length)loadFiles(folderInput.files);};
+document.getElementById('play').onclick=async()=>{if(!playlist.length){fileInput.click();return}makeAudio();await ctx.resume();if(audio.paused){try{await audio.play();document.getElementById('play').textContent='Ⅱ';document.getElementById('status').textContent='REPRODUZINDO • DSP ATIVO'}catch(e){document.getElementById('status').textContent='Não foi possível reproduzir este arquivo.'}}else{audio.pause();document.getElementById('play').textContent='▶';document.getElementById('status').textContent='PAUSADO'}};
+document.getElementById('prev').onclick=()=>{if(playlist.length)playIndex(playlistIndex-1,true)};
+document.getElementById('next').onclick=()=>{if(playlist.length)playIndex(playlistIndex+1,true)};
+audio.onended=()=>{if(playlist.length)playIndex(playlistIndex+1,true);else{document.getElementById('play').textContent='▶';document.getElementById('status').textContent='REPRODUÇÃO FINALIZADA'}};
+const master=document.getElementById('master');
+master.oninput=()=>{let v=Number(master.value);if(masterGain&& !muted)masterGain.gain.setTargetAtTime(v,ctx.currentTime,.015);document.getElementById('masterVal').textContent=Math.round(v/1.5*100)+'%'};
+document.getElementById('mute').onclick=()=>{muted=!muted;if(masterGain)masterGain.gain.setTargetAtTime(muted?0:Number(master.value),ctx.currentTime,.015);document.getElementById('mute').textContent=muted?'◉ DESMUTAR':'◉ MUTE MASTER'};
+document.getElementById('reset').onclick=()=>{document.querySelectorAll('.knob').forEach(k=>k.dispatchEvent(new MouseEvent('dblclick')));master.value=.8;master.dispatchEvent(new Event('input'));if(muted)document.getElementById('mute').click();document.getElementById('status').textContent='CONTROLES RESETADOS'};
+function tick(){
+ if(ctx&&analyserL&&analyserR){[analyserL,analyserR].forEach((a,i)=>{let data=new Uint8Array(a.frequencyBinCount);a.getByteFrequencyData(data);let avg=data.reduce((x,y)=>x+y,0)/data.length/255;let leds=document.querySelectorAll(`#meter${i?'R':'L'} .led`);leds.forEach((led,j)=>{let level=avg*1.8;let active=level>((6-j)*.105);led.className='led'+(active?' on '+(j<2?'red':j<4?'yellow':'green'):'')})})}
+ if(audio.duration&&isFinite(audio.duration)){let fmt=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration)}
+ requestAnimationFrame(tick)
+}tick();
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible' && !audio.paused && ctx && ctx.state==='suspended') ctx.resume().catch(()=>{});
+ updateMediaSession();
+});
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
