@@ -104,9 +104,33 @@ body{min-height:100dvh}
 @media(min-width:430px){
  .knob{width:clamp(34px,7vw,43px);height:clamp(34px,7vw,43px)}
 }
+
+/* Convite de instalação do DSmixsom */
+.installShade{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,7,16,.78);backdrop-filter:blur(7px)}
+.installShade.show{display:flex}
+.installCard{width:min(100%,360px);padding:22px 20px 18px;border:1px solid #315b87;border-radius:20px;background:linear-gradient(150deg,#14243a,#080e19 72%);box-shadow:0 22px 70px #000b;text-align:center;color:#f4f8ff}
+.installLogo{width:66px;height:66px;object-fit:contain;border-radius:15px;margin:0 auto 10px;box-shadow:0 0 24px #268cff55}
+.installTitle{font-size:21px;font-weight:900;letter-spacing:.02em;margin:2px 0 8px}
+.installCopy{font-size:13px;line-height:1.5;color:#b8c8dc;margin:0 0 17px}
+.installPrimary{width:100%;border:0;border-radius:11px;padding:13px 14px;background:linear-gradient(135deg,#38a0ff,#1763c7);color:white;font-weight:900;font-size:14px}
+.installLater{border:0;background:transparent;color:#91a7c1;padding:12px 10px 2px;font-size:12px}
+.installHelp{font-size:11px;line-height:1.45;color:#8ea6c2;margin:12px 0 0}
+
 </style>
 </head>
 <body>
+
+<div class="installShade" id="installShade" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+ <div class="installCard">
+  <img class="installLogo" src="icon-192.png" alt="DSmixsom">
+  <div class="installTitle" id="installTitle">Leve o DSmixsom com você</div>
+  <p class="installCopy">Instale o simulador na tela inicial e abra como um aplicativo, sem precisar procurar o link no navegador.</p>
+  <button class="installPrimary" id="installNow">＋ ADICIONAR À TELA INICIAL</button>
+  <p class="installHelp" id="installHelp">A instalação mantém um atalho do DSmixsom junto dos seus aplicativos.</p>
+  <button class="installLater" id="installLater">Agora não</button>
+ </div>
+</div>
+
 <main class="app">
  <div class="top"><span class="brand">DSmixsom <span style="color:#4c9dff">CLOF22</span></span><span class="pill">DSP • STEREO</span></div>
  <section class="console">
@@ -278,6 +302,48 @@ document.addEventListener('visibilitychange',()=>{
  updateMediaSession();
 });
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+
+/* Instalação PWA: Android/Chrome com prompt nativo; iPhone com instrução manual */
+let deferredInstallPrompt=null;
+const installShade=document.getElementById('installShade');
+const installNow=document.getElementById('installNow');
+const installHelp=document.getElementById('installHelp');
+const installLater=document.getElementById('installLater');
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+let isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function showInstallInvite(){
+ if(isStandalone())return;
+ window.setTimeout(()=>installShade.classList.add('show'),850);
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ installNow.textContent='＋ INSTALAR DSmixsom';
+ installHelp.textContent='Toque no botão para confirmar a instalação do aplicativo.';
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ installShade.classList.remove('show');
+ document.getElementById('status').textContent='DSMIXSOM INSTALADO NA TELA INICIAL';
+});
+installNow.addEventListener('click',async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  if(choice.outcome==='accepted')installShade.classList.remove('show');
+  else installHelp.textContent='Você pode instalar depois pelo menu de instalação do navegador.';
+  return;
+ }
+ if(isIOS){
+  installHelp.textContent='No Safari: toque em Compartilhar (quadrado com seta para cima), depois em “Adicionar à Tela de Início” e confirme em Adicionar.';
+ }else{
+  installHelp.textContent='Abra o menu ⋮ do Chrome e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. Se a opção não aparecer, atualize o navegador e tente novamente.';
+ }
+});
+installLater.addEventListener('click',()=>installShade.classList.remove('show'));
+showInstallInvite();
+
 </script>
 </body>
 </html>
