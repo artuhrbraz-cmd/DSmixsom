@@ -152,6 +152,40 @@ body{min-height:100dvh}
 #djStatus{margin:10px 0 0;text-align:center;font-size:9px;color:#91a8c5;line-height:1.4}
 @media(max-width:390px){.homeMenu{padding:18px 12px}.modeGrid{gap:8px}.modeCard{min-height:190px;padding:12px 7px}.modeCard strong{font-size:12px}.djMode{padding:7px;gap:7px}.djDeck{padding:7px;gap:6px}.jog{border-width:5px}.djButtons button{font-size:8px;padding:8px 2px}}
 @media(max-height:650px){.djMode{gap:5px}.djDecks{flex:0 0 auto}.jog{width:min(100%,100px)}.djMixer{padding:8px}.djDeck{gap:4px}.djButtons button{padding:6px 2px}}
+\n
+/* Acabamento profissional: mixer central branco, knobs EQ e LEDs */
+.djMixer{border:1px solid #aeb8c4!important;border-radius:13px!important;background:linear-gradient(145deg,#f5f7f9,#cbd2d9 48%,#eef1f4)!important;color:#18212b!important;padding:10px!important;box-shadow:inset 0 1px 0 #fff,0 7px 22px #0008!important}
+.djMixerTitle{color:#1c2936!important;font-size:10px!important;letter-spacing:.12em;margin-bottom:9px!important;text-shadow:0 1px #fff}
+.djMixerTitle span{font-weight:1000;color:#087ac4}.djMixerTitle i{float:right;color:#178b48;font-style:normal;font-size:8px}
+.djMixerBody{display:grid;grid-template-columns:1fr .78fr 1fr;gap:7px;align-items:stretch}
+.djStrip,.djMasterStrip{border:1px solid #aab4bf;border-radius:8px;background:linear-gradient(160deg,#f9fbfc,#d9dfe5);padding:8px 5px;box-shadow:inset 0 1px 3px #fff,0 2px 4px #66717d55;min-width:0}
+.stripTitle{text-align:center;font-size:10px;font-weight:1000;color:#263747;letter-spacing:.08em;border-bottom:1px solid #b7c1ca;padding-bottom:6px}
+.stripTitle small{display:block;font-size:7px;color:#647586;margin-top:2px}
+.eqKnobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:10px 0 7px}
+.eqKnobs label{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.eqKnobs label span{font-size:8px;font-weight:1000;color:#344556}
+.eqDial{appearance:none;-webkit-appearance:none;width:39px;height:39px;border-radius:50%;border:3px solid #64717e;background:conic-gradient(from 225deg,#1e2934,#687887,#111923,#aeb9c2,#26313b);box-shadow:inset 0 2px 4px #fff7,0 2px 3px #0005;transform:rotate(-90deg);padding:0;touch-action:pan-y}
+.eqDial::-webkit-slider-thumb{-webkit-appearance:none;width:5px;height:15px;border:0;border-radius:3px;background:#f8fbff;box-shadow:0 0 3px #000; margin-top:0}
+.eqDial::-moz-range-thumb{width:5px;height:15px;border:0;border-radius:3px;background:#f8fbff;box-shadow:0 0 3px #000}
+.eqKnobs label b{font-size:8px;color:#12649b;font-variant-numeric:tabular-nums}
+.channelMeter{border-top:1px solid #b7c1ca;padding-top:5px;display:flex;align-items:center;gap:5px;justify-content:center;flex-wrap:wrap}
+.channelMeter>span{font-size:7px;font-weight:1000;color:#405365}
+.ledMeter{height:9px;display:flex;gap:2px;align-items:center;flex:1;min-width:25px}
+.ledMeter i{height:8px;flex:1;border-radius:1px;background:#87939d;box-shadow:inset 0 1px 2px #0005}
+.ledMeter i:nth-child(-n+5){background:#25a65a}.ledMeter i:nth-child(n+6):nth-child(-n+8){background:#d6a52b}.ledMeter i:nth-child(n+9){background:#d44b43}
+.channelMeter small{font-size:6px;color:#687887;width:100%;text-align:center}
+.djMasterStrip{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;background:linear-gradient(160deg,#e9edf1,#c4ccd4)}
+.masterLabel{font-size:9px;font-weight:1000;color:#273849;letter-spacing:.15em}
+.masterLed{width:100%;height:9px;border-radius:3px;background:linear-gradient(90deg,#1a9b55 0 55%,#d2a32d 55% 82%,#c84943 82%);box-shadow:inset 0 1px 3px #0007;opacity:.35}
+.crossSection{width:100%;margin-top:auto;margin-bottom:auto}
+.djCrossLabels{font-size:7px!important;color:#465767!important;gap:2px}
+.djCrossLabels b{font-size:7px!important;color:#1e2d3a!important;letter-spacing:.03em}
+#djCross{appearance:none;-webkit-appearance:none;height:7px;border-radius:8px;background:linear-gradient(90deg,#188ad0,#67717b 50%,#9a54ce);margin:12px 0 7px!important;outline:none}
+#djCross::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:29px;border-radius:4px;border:1px solid #77838e;background:linear-gradient(90deg,#d8dce0,#fff,#aeb8c2);box-shadow:0 2px 5px #0007}
+#djCross::-moz-range-thumb{width:18px;height:29px;border-radius:4px;border:1px solid #77838e;background:linear-gradient(90deg,#d8dce0,#fff,#aeb8c2);box-shadow:0 2px 5px #0007}
+.djCrossEnds{font-size:6px!important;color:#536576!important}
+.masterReadout{width:100%;min-height:26px;display:grid;place-items:center;border:1px solid #4b5b69;border-radius:4px;background:linear-gradient(#17232e,#0b121a);color:#69d9a0;font-size:7px;font-weight:900;text-align:center;padding:4px;letter-spacing:.04em}
+@media(max-width:390px){.djMixer{padding:7px!important}.djMixerBody{gap:4px}.djStrip,.djMasterStrip{padding:6px 3px}.eqDial{width:32px;height:32px}.eqKnobs{padding:7px 0 5px}.eqKnobs label{gap:3px}.eqKnobs label span{font-size:7px}.eqKnobs label b{font-size:7px}.masterLabel{font-size:8px}}
 \n</style>
 </head>
 <body>
@@ -260,7 +294,35 @@ body{min-height:100dvh}
   <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
   <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
  </div>
- <section class="djMixer"><div class="djMixerTitle">MIXER CENTRAL</div><div class="djCrossLabels"><span>DECK A</span><b>CROSSFADER</b><span>DECK B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="djCrossEnds"><span>A ◀</span><span>▶ B</span></div><p id="djStatus">Carregue uma música em cada deck para começar a mixar.</p></section>
+ <section class="djMixer">
+ <div class="djMixerTitle"><span>DSMIXSOM</span> • PROFESSIONAL DJ MIXER <i>● POWER</i></div>
+ <div class="djMixerBody">
+  <div class="djStrip stripA">
+   <div class="stripTitle">CHANNEL A <small>DECK A</small></div>
+   <div class="eqKnobs">
+    <label><span>HIGH</span><input id="djEqAHigh" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValAHigh">0 dB</b></label>
+    <label><span>MID</span><input id="djEqAMid" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValAMid">0 dB</b></label>
+    <label><span>LOW</span><input id="djEqALow" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValALow">0 dB</b></label>
+   </div>
+   <div class="channelMeter"><span>LEVEL</span><div class="ledMeter" id="djMeterA"></div><small>-20 -10 -5 0 +3</small></div>
+  </div>
+  <div class="djMasterStrip">
+   <div class="masterLabel">MASTER</div>
+   <div class="masterLed" id="djMasterLed"></div>
+   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
+   <div class="masterReadout" id="djStatus">LOAD TRACKS TO MIX</div>
+  </div>
+  <div class="djStrip stripB">
+   <div class="stripTitle">CHANNEL B <small>DECK B</small></div>
+   <div class="eqKnobs">
+    <label><span>HIGH</span><input id="djEqBHigh" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBHigh">0 dB</b></label>
+    <label><span>MID</span><input id="djEqBMid" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBMid">0 dB</b></label>
+    <label><span>LOW</span><input id="djEqBLow" class="eqDial" type="range" min="-12" max="12" value="0"><b id="djValBLow">0 dB</b></label>
+   </div>
+   <div class="channelMeter"><span>LEVEL</span><div class="ledMeter" id="djMeterB"></div><small>-20 -10 -5 0 +3</small></div>
+  </div>
+ </div>
+</section>
  <audio id="djAudioA" playsinline preload="metadata"></audio><audio id="djAudioB" playsinline preload="metadata"></audio>
 </section>
 <script>
@@ -444,9 +506,15 @@ function initDjAudio(){
  djCtx=new (window.AudioContext||window.webkitAudioContext)();
  for(const deck of ['A','B']){
   const src=djCtx.createMediaElementSource(djAudio[deck]);
+  const low=djCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=100;low.gain.value=0;
+  const mid=djCtx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=0.8;mid.gain.value=0;
+  const high=djCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=8000;high.gain.value=0;
   const gain=djCtx.createGain();gain.gain.value=0.707;
-  src.connect(gain);gain.connect(djCtx.destination);djNodes[deck]={src,gain};
+  const analyser=djCtx.createAnalyser();analyser.fftSize=256;
+  src.connect(low);low.connect(mid);mid.connect(high);high.connect(gain);gain.connect(analyser);analyser.connect(djCtx.destination);
+  djEqFilters[deck]=[low,mid,high];djAnalysers[deck]=analyser;djNodes[deck]={src,gain};
  }
+ animateDjMeters();
  updateDjCross();
 }
 function updateDjCross(){
@@ -492,6 +560,38 @@ document.getElementById('openSoundMode').onclick=()=>{document.getElementById('h
 document.getElementById('openDjMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('djMode').classList.remove('modeHidden');djModeActive=true;};
 document.getElementById('backHome').onclick=()=>{document.getElementById('djMode').classList.add('modeHidden');document.getElementById('soundMode').classList.add('modeHidden');document.getElementById('homeMenu').classList.remove('modeHidden');djModeActive=false;};
 document.getElementById('djOnline').onclick=()=>{djTargetDeck='A';const chosen=window.prompt('Carregar prévia online em qual deck? Digite A ou B.','A');if(chosen&&/^b$/i.test(chosen.trim()))djTargetDeck='B';onlineShade.classList.add('show');document.getElementById('onlineQuery').focus();};
+
+/* EQ de três bandas por deck e medidores LED */
+const djEqFilters={A:[],B:[]},djAnalysers={};
+function buildDjMeters(){
+ for(const deck of ['A','B']){
+  const meter=document.getElementById('djMeter'+deck);
+  for(let i=0;i<10;i++){const led=document.createElement('i');meter.append(led);}
+ }
+}
+buildDjMeters();
+function updateDjEq(deck,band,value){
+ const idx={LOW:0,MID:1,HIGH:2}[band];
+ const el=document.getElementById('djEq'+deck+band);
+ document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
+ el.style.background='conic-gradient(from 225deg,#1e2934,#687887,#111923,#aeb9c2,#26313b)';
+ if(djEqFilters[deck][idx]&&djCtx)djEqFilters[deck][idx].gain.setTargetAtTime(Number(value),djCtx.currentTime,.025);
+}
+function animateDjMeters(){
+ if(!djCtx)return;
+ for(const deck of ['A','B']){
+  const analyser=djAnalysers[deck];if(!analyser)continue;
+  const data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);
+  const avg=data.reduce((s,v)=>s+v,0)/data.length/255;
+  const count=Math.max(0,Math.min(10,Math.round(avg*18)));
+  [...document.getElementById('djMeter'+deck).children].forEach((led,i)=>led.style.opacity=i<count?'1':'.16');
+  document.getElementById('djMeter'+deck).style.filter=count>8?'drop-shadow(0 0 3px #e4a22a)':'none';
+ }
+ requestAnimationFrame(animateDjMeters);
+}
+['A','B'].forEach(deck=>['High','Mid','Low'].forEach(band=>{
+ const key=band.toUpperCase();document.getElementById('djEq'+deck+key).addEventListener('input',e=>updateDjEq(deck,key,e.target.value));
+}));
 </script>
 </body>
 </html>
