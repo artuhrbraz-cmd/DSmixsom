@@ -297,30 +297,7 @@ input[type=range]{-webkit-tap-highlight-color:transparent;}
 button:not(.installLater){position:relative;overflow:visible}
 button:not(.installLater)::after{content:"";position:absolute;top:3px;right:4px;width:5px;height:5px;border-radius:50%;background:#56ff9a;box-shadow:0 0 4px #56ff9a,0 0 8px #18d96d;pointer-events:none}
 button:disabled::after{background:#78818a;box-shadow:0 0 3px #78818a}
-@media (orientation:portrait){
- .djMode:not(.modeHidden){position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;max-width:none;min-height:0;overflow:hidden;transform:rotate(90deg);transform-origin:top left;padding:5px 9px;gap:5px}
- .djMode:not(.modeHidden) .djHeader{flex:0 0 auto;min-height:24px}
- .djMode:not(.modeHidden) .djHeader b{font-size:17px}
- .djMode:not(.modeHidden) .djHeader small{font-size:7px}
- .djMode:not(.modeHidden) .djDecks{grid-template-columns:1fr 1fr;gap:5px;flex:1 1 0;min-height:0;overflow:hidden}
- .djMode:not(.modeHidden) .djDeck{display:grid;grid-template-columns:minmax(68px,.7fr) minmax(0,1.3fr);grid-template-rows:auto auto auto auto auto;column-gap:8px;align-content:space-around;min-height:0;overflow:hidden;padding:5px;gap:3px}
- .djMode:not(.modeHidden) .deckHead{grid-column:1/-1}
- .djMode:not(.modeHidden) .jog{grid-column:1;grid-row:2/5;width:min(100%,22vw);align-self:center}
- .djMode:not(.modeHidden) .djTrack,.djMode:not(.modeHidden) .djTime,.djMode:not(.modeHidden) .djSeek,.djMode:not(.modeHidden) .djButtons,.djMode:not(.modeHidden) .djDeck label{grid-column:2}
- .djMode:not(.modeHidden) .djTrack{align-self:end}
- .djMode:not(.modeHidden) .djMixer{flex:0 0 auto;max-height:30vw;padding:6px!important;overflow:hidden}
- .djMode:not(.modeHidden) .djMixerTitle{margin-bottom:4px!important}
- .djMode:not(.modeHidden) .djMixerBody{gap:5px}
- .djMode:not(.modeHidden) .djStrip,.djMode:not(.modeHidden) .djMasterStrip{padding:5px 4px}
- .djMode:not(.modeHidden) .eqKnobs{padding:4px 0}
- .djMode:not(.modeHidden) .eqDial{width:30px;height:30px}
- .djMode:not(.modeHidden) .eqKnobs label{gap:2px}
- .djMode:not(.modeHidden) .channelMeter{padding-top:3px}
- .djMode:not(.modeHidden) .masterLed{height:7px}
- .djMode:not(.modeHidden) .masterReadout{min-height:18px;padding:2px}
- .djMode:not(.modeHidden) .crossSection{margin:0}
- .djMode:not(.modeHidden) #djCross{margin:6px 0 3px!important}
-}
+/* v35: removida a rotação CSS forçada. A mesa usa o eixo vertical nativo do aparelho. */
 @media (orientation:portrait) and (max-width:700px){
  .soundBack{font-size:8px;padding:6px}
  .header .model{font-size:19px;letter-spacing:-1px}
