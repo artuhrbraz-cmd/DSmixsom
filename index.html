@@ -130,6 +130,40 @@ body{min-height:100dvh}
   <button class="installLater" id="installLater">Agora não</button>
  </div>
 </div>
+<script>
+(function(){
+ const shade=document.getElementById('installShade');
+ const action=document.getElementById('installNow');
+ const help=document.getElementById('installHelp');
+ const later=document.getElementById('installLater');
+ if(!shade||!action||!help||!later)return;
+ let promptEvent=null;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=()=>window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+ if(!standalone()){
+   shade.classList.add('show');
+   shade.style.display='flex';
+ }
+ window.addEventListener('beforeinstallprompt',e=>{
+   e.preventDefault();promptEvent=e;
+   action.textContent='＋ INSTALAR DSMIXSOM';
+   help.textContent='Toque para abrir a confirmação de instalação.';
+ });
+ action.addEventListener('click',async()=>{
+   if(promptEvent){
+     const p=promptEvent;promptEvent=null;p.prompt();
+     const result=await p.userChoice;
+     help.textContent=result.outcome==='accepted'?'Instalação iniciada.':'A instalação não foi confirmada. Você pode tentar pelo menu do navegador.';
+   }else if(ios){
+     help.textContent='No Safari: toque em Compartilhar e escolha “Adicionar à Tela de Início”. Depois confirme em Adicionar.';
+   }else{
+     help.textContent='No Chrome: abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.';
+   }
+ });
+ later.addEventListener('click',()=>{shade.classList.remove('show');shade.style.display='none';});
+ window.addEventListener('appinstalled',()=>{shade.classList.remove('show');shade.style.display='none';});
+})();
+</script>
 
 <main class="app">
  <div class="top"><span class="brand">DSmixsom <span style="color:#4c9dff">CLOF22</span></span><span class="pill">DSP • STEREO</span></div>
@@ -303,50 +337,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
 
-/* Instalação PWA: Android/Chrome com prompt nativo; iPhone com instrução manual */
-let deferredInstallPrompt=null;
-const installShade=document.getElementById('installShade');
-const installNow=document.getElementById('installNow');
-const installHelp=document.getElementById('installHelp');
-const installLater=document.getElementById('installLater');
-const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-let isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-function showInstallInvite(){
- let standalone=false;
- try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}
- if(standalone)return;
- // Exibe o convite mesmo em navegadores internos que não oferecem beforeinstallprompt.
- installShade.style.display='flex';
- installShade.classList.add('show');
-}
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();
- deferredInstallPrompt=event;
- installNow.textContent='＋ INSTALAR DSmixsom';
- installHelp.textContent='Toque no botão para confirmar a instalação do aplicativo.';
-});
-window.addEventListener('appinstalled',()=>{
- deferredInstallPrompt=null;
- installShade.classList.remove('show');
- document.getElementById('status').textContent='DSMIXSOM INSTALADO NA TELA INICIAL';
-});
-installNow.addEventListener('click',async()=>{
- if(deferredInstallPrompt){
-  deferredInstallPrompt.prompt();
-  const choice=await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt=null;
-  if(choice.outcome==='accepted')installShade.classList.remove('show');
-  else installHelp.textContent='Você pode instalar depois pelo menu de instalação do navegador.';
-  return;
- }
- if(isIOS){
-  installHelp.textContent='No Safari: toque em Compartilhar (quadrado com seta para cima), depois em “Adicionar à Tela de Início” e confirme em Adicionar.';
- }else{
-  installHelp.textContent='Abra o menu ⋮ do Chrome e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. Se a opção não aparecer, atualize o navegador e tente novamente.';
- }
-});
-installLater.addEventListener('click',()=>installShade.classList.remove('show'));
-showInstallInvite();
+/* Instalação movida para script independente junto ao modal. */
 
 </script>
 </body>
