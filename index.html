@@ -312,8 +312,12 @@ const installLater=document.getElementById('installLater');
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 let isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function showInstallInvite(){
- if(isStandalone())return;
- window.setTimeout(()=>installShade.classList.add('show'),850);
+ let standalone=false;
+ try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}
+ if(standalone)return;
+ // Exibe o convite mesmo em navegadores internos que não oferecem beforeinstallprompt.
+ installShade.style.display='flex';
+ installShade.classList.add('show');
 }
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
