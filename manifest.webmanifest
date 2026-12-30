@@ -3,7 +3,7 @@
   "name": "DSmixsom — Simulador de Som Automotivo",
   "short_name": "DSmixsom",
   "description": "Simulador de mesa de som automotivo CLOF22 com reprodução de músicas locais e processamento de áudio.",
-  "start_url": "./",
+  "start_url": "./?v=12",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,16 +11,22 @@
   "theme_color": "#080b12",
   "icons": [
     {
-      "src": "apple-touch-icon.png?v=11",
+      "src": "apple-touch-icon.png?v=12",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "apple-touch-icon.png?v=11",
+      "src": "apple-touch-icon.png?v=12",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "apple-touch-icon.png?v=12",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
