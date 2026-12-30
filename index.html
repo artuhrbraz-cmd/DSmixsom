@@ -418,7 +418,7 @@ input[type="range"]{
 .djPanelControls{display:flex;flex-direction:column;gap:clamp(3px,.8vh,7px);align-items:stretch}
 .djPanelControls label{display:grid;grid-template-columns:minmax(42px,.8fr) 42px minmax(28px,.7fr);align-items:center;justify-items:center;gap:4px;min-width:0;min-height:44px;position:relative}
 .djPanelControls label span{font-size:clamp(7px,1.7vw,9px);font-weight:1000;white-space:nowrap;color:#34495e;justify-self:start}
-.djPanelControls label::before{content:"";grid-column:2;grid-row:1;width:40px;height:40px;border:3px solid #34485d;border-radius:50%;background:radial-gradient(circle at 32% 27%,#8797a8 0 4%,#34475b 22%,#111d2b 65%,#050b12 78%,#718196 83%,#1a2735 90%);box-shadow:0 2px 5px #0008,inset 0 2px 4px #b8c8d955}
+.djPanelControls label::before{content:"";grid-column:2;grid-row:1;width:40px;height:40px;border:3px solid #34485d;border-radius:50%;background:radial-gradient(circle at 32% 27%,#8797a8 0 4%,#34475b 22%,#111d2b 65%,#050b12 78%,#718196 83%,#1a2735 90%);box-shadow:0 2px 5px #0008,inset 0 2px 4px #b8c8d955;transform:rotate(var(--knob-angle,0deg));transition:transform .06s linear}
 .djPanelControls label::after{content:"";grid-column:2;grid-row:1;z-index:1;width:4px;height:12px;border-radius:3px;background:#fff;box-shadow:0 0 4px #fff;align-self:start;justify-self:center;margin-top:5px;transform:rotate(var(--knob-angle,0deg));transform-origin:50% 15px}
 .djPanelControls input{appearance:none;-webkit-appearance:none;grid-column:2;grid-row:1;z-index:2;width:40px;height:40px;min-width:40px;margin:0;border:0;background:transparent;opacity:0;touch-action:none;cursor:ns-resize}
 .djPanelControls input::-webkit-slider-runnable-track{height:34px;background:transparent}
@@ -1030,11 +1030,29 @@ document.getElementById('shareApp').onclick=async()=>{
 document.getElementById('djOnline').onclick=()=>{djTargetDeck='A';const chosen=window.prompt('Carregar prévia online em qual deck? Digite A ou B.','A');if(chosen&&/^b$/i.test(chosen.trim()))djTargetDeck='B';onlineShade.classList.add('show');document.getElementById('onlineQuery').focus();};
 
 /* Knobs verticais: arrastar para cima aumenta e para baixo diminui. */
+function paintDjRotary(input){
+ if(!input)return;
+ const min=Number(input.min),max=Number(input.max),v=Number(input.value);
+ const p=Math.max(0,Math.min(1,(v-min)/(max-min||1)));
+ const angle=(-135+p*270)+'deg';
+ input.style.setProperty('--knob-angle',angle);
+ if(input.parentElement)input.parentElement.style.setProperty('--knob-angle',angle);
+}
 function setupDjRotaryControls(){
  document.querySelectorAll('.djPanelControls input[type="range"]').forEach(input=>{
   let startY=0,startValue=0,active=false;
-  const paint=()=>{const min=Number(input.min),max=Number(input.max),v=Number(input.value),p=(v-min)/(max-min||1);input.style.setProperty('--knob-angle',(-135+p*270)+'deg');};
-  const move=e=>{if(!active)return;e.preventDefault();const range=Number(input.max)-Number(input.min);const sensitivity=Math.max(1,Math.abs(range)/115);const next=Math.max(Number(input.min),Math.min(Number(input.max),startValue+(startY-e.clientY)*sensitivity));input.value=String(input.step==='1'?Math.round(next):next);input.dispatchEvent(new Event('input',{bubbles:true}));paint();};
+  const paint=()=>paintDjRotary(input);
+  const move=e=>{
+   if(!active)return;
+   e.preventDefault();
+   const range=Number(input.max)-Number(input.min);
+   /* 260 px para percorrer toda a escala: regulagem mais fina. */
+   const sensitivity=Math.abs(range)/260;
+   const next=Math.max(Number(input.min),Math.min(Number(input.max),startValue+(startY-e.clientY)*sensitivity));
+   input.value=String(input.step==='1'?Math.round(next):Number(next.toFixed(3)));
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   paint();
+  };
   input.addEventListener('pointerdown',e=>{active=true;startY=e.clientY;startValue=Number(input.value);input.setPointerCapture(e.pointerId);e.preventDefault();});
   input.addEventListener('pointermove',move);
   const end=()=>{active=false;};input.addEventListener('pointerup',end);input.addEventListener('pointercancel',end);
@@ -1052,6 +1070,7 @@ function buildDjMeters(){
 }
 buildDjMeters();
 function updateDjEq(deck,band,value){
+ const rotaryInput=document.getElementById('djEq'+deck+(band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low'));paintDjRotary(rotaryInput);
  const idx={HIGH:0,MIDHIGH:1,MIDLOW:2,LOW:3}[band];
  const el=document.getElementById('djEq'+deck+(band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low'));
  const readout=document.getElementById('djVal'+deck+(band==='MIDHIGH'?'MidHigh':band==='MIDLOW'?'MidLow':band==='HIGH'?'High':'Low'));
@@ -1060,6 +1079,7 @@ function updateDjEq(deck,band,value){
  if(idx!==undefined&&djEqFilters[deck][idx]&&djCtx)djEqFilters[deck][idx].gain.setTargetAtTime(Number(value),djCtx.currentTime,.025);
 }
 function updateDjChannelGain(deck,value){
+ paintDjRotary(document.getElementById('djGain'+deck));
  const gain=Math.max(0,Math.min(2,Number(value)));
  const readout=document.getElementById('djValGain'+deck);
  if(readout)readout.textContent=Math.round(gain*100)+'%';
