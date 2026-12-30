@@ -270,6 +270,25 @@ body{min-height:100dvh}
  .djMixerTitle{display:none}
 }
 
+
+/* iPhone Safari compatibility v18 */
+html{min-height:100%;}
+body,.app,.homeMenu,.djMode{min-height:0;}
+/* Older iOS Safari fallback, followed by dynamic viewport units on newer versions. */
+.app{height:100vh;height:100dvh;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom));}
+.homeMenu{min-height:100vh;min-height:100dvh;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));}
+.djMode{height:100vh;height:100dvh;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom));}
+button,input,select{font-family:inherit;}
+/* Prevent Safari's automatic input zoom and preserve comfortable touch targets. */
+.onlineSearch input{font-size:16px;}
+button,.knob,input[type=range],.modeCard{touch-action:manipulation;}
+.knob{touch-action:none;-webkit-user-select:none;user-select:none;}
+.fader{-webkit-appearance:slider-vertical;appearance:slider-vertical;}
+input[type=range]{-webkit-tap-highlight-color:transparent;}
+@supports (-webkit-touch-callout:none){
+ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;}
+ .console,.djDeck,.djMixer{ -webkit-transform:translateZ(0); }
+}
 </style>
 </head>
 <body>
