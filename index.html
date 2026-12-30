@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=24">
+<link rel="manifest" href="manifest.webmanifest?v=25">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -740,27 +740,42 @@ function requestModeOrientation(mode){
   }else if(status){status.textContent=hint+' Se necessário, gire o aparelho manualmente.';}
  }catch(e){if(status)status.textContent=hint+' Se necessário, gire o aparelho manualmente.';}
 }
+let djWebAudioReady=false;
 function initDjAudio(){
- if(djCtx)return;
- djCtx=new (window.AudioContext||window.webkitAudioContext)();
- for(const deck of ['A','B']){
-  const src=djCtx.createMediaElementSource(djAudio[deck]);
-  const low=djCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=100;low.gain.value=0;
-  const mid=djCtx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=0.8;mid.gain.value=0;
-  const high=djCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=8000;high.gain.value=0;
-  const gain=djCtx.createGain();gain.gain.value=0.707;
-  const analyser=djCtx.createAnalyser();analyser.fftSize=256;
-  src.connect(low);low.connect(mid);mid.connect(high);high.connect(gain);gain.connect(analyser);analyser.connect(djCtx.destination);
-  djEqFilters[deck]=[low,mid,high];djAnalysers[deck]=analyser;djNodes[deck]={src,gain};
+ if(djWebAudioReady)return true;
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error('Web Audio indisponível');
+  if(!djCtx)djCtx=new AudioContextClass();
+  for(const deck of ['A','B']){
+   if(djNodes[deck])continue;
+   const src=djCtx.createMediaElementSource(djAudio[deck]);
+   const low=djCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=100;
+   const mid=djCtx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=0.8;
+   const high=djCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=8000;
+   const gain=djCtx.createGain();
+   const analyser=djCtx.createAnalyser();analyser.fftSize=256;
+   src.connect(low);low.connect(mid);mid.connect(high);high.connect(gain);gain.connect(analyser);analyser.connect(djCtx.destination);
+   djEqFilters[deck]=[low,mid,high];djAnalysers[deck]=analyser;djNodes[deck]={src,gain};
+  }
+  djWebAudioReady=true;animateDjMeters();updateDjCross();return true;
+ }catch(err){
+  djWebAudioReady=false;
+  document.getElementById('djStatus').textContent='Áudio em modo de compatibilidade • '+(err.message||'processamento avançado indisponível');
+  updateDjCross();return false;
  }
- animateDjMeters();
- updateDjCross();
 }
 function updateDjCross(){
- if(!djCtx)return;
  const x=Number(document.getElementById('djCross').value)/100;
- djNodes.A.gain.gain.setTargetAtTime(Math.cos(x*Math.PI/2)*Number(document.getElementById('djVolA').value),djCtx.currentTime,.02);
- djNodes.B.gain.gain.setTargetAtTime(Math.sin(x*Math.PI/2)*Number(document.getElementById('djVolB').value),djCtx.currentTime,.02);
+ const a=Math.cos(x*Math.PI/2)*Number(document.getElementById('djVolA').value);
+ const b=Math.sin(x*Math.PI/2)*Number(document.getElementById('djVolB').value);
+ if(djWebAudioReady&&djCtx&&djNodes.A&&djNodes.B){
+  djNodes.A.gain.gain.setTargetAtTime(a,djCtx.currentTime,.02);
+  djNodes.B.gain.gain.setTargetAtTime(b,djCtx.currentTime,.02);
+ }else{
+  djAudio.A.volume=Math.max(0,Math.min(1,a));
+  djAudio.B.volume=Math.max(0,Math.min(1,b));
+ }
 }
 function loadDjFile(deck,file){
  if(!file)return;
@@ -798,8 +813,10 @@ for(const deck of ['A','B']){
  picker.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)loadDjFile(deck,file);picker.value='';});
  document.getElementById('djPlay'+deck).onclick=async()=>{
   const a=djAudio[deck];if(!a.src){document.getElementById('djFile'+deck).click();return;}
-  initDjAudio();await djCtx.resume();
-  if(a.paused){try{await a.play();document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';}catch(e){document.getElementById('djStatus').textContent='Não foi possível reproduzir o Deck '+deck+'.';}}
+  const advanced=initDjAudio();
+  if(advanced&&djCtx&&djCtx.state==='suspended'){try{await djCtx.resume();}catch(e){document.getElementById('djStatus').textContent='Toque novamente para liberar o áudio.';return;}}
+  updateDjCross();
+  if(a.paused){try{await a.play();document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';document.getElementById('djStatus').textContent='Deck '+deck+' reproduzindo.';}catch(e){document.getElementById('djStatus').textContent='Reprodução bloqueada ou formato não suportado no Deck '+deck+'. Toque em PLAY novamente.';}}
   else{a.pause();document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='PAUSADO';}
  };
  document.getElementById('djCue'+deck).onclick=()=>{const a=djAudio[deck];a.pause();a.currentTime=0;document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='CUE • INÍCIO';};
