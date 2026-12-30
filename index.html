@@ -416,16 +416,18 @@ input[type="range"]{
 .djChannelPanel{border:1px solid #9ba9b7;border-radius:8px;background:linear-gradient(145deg,#e9eef3,#b9c5d0);padding:5px 4px;color:#172536;box-shadow:inset 0 1px 0 #fff}
 .djPanelHeading{text-align:center;font-size:7px;font-weight:1000;letter-spacing:.1em;color:#203b55;margin-bottom:5px}
 .djPanelControls{display:flex;flex-direction:column;gap:clamp(3px,.8vh,7px);align-items:stretch}
-.djPanelControls label{display:grid;grid-template-columns:minmax(42px,.8fr) 42px minmax(28px,.7fr);align-items:center;justify-items:center;gap:4px;min-width:0;min-height:44px}
+.djPanelControls label{display:grid;grid-template-columns:minmax(42px,.8fr) 42px minmax(28px,.7fr);align-items:center;justify-items:center;gap:4px;min-width:0;min-height:44px;position:relative}
 .djPanelControls label span{font-size:clamp(7px,1.7vw,9px);font-weight:1000;white-space:nowrap;color:#34495e;justify-self:start}
-.djPanelControls input{appearance:none;-webkit-appearance:none;display:block;width:40px;height:40px;min-width:40px;margin:0;border:3px solid #34485d;border-radius:50%;background:radial-gradient(circle at 32% 27%,#8797a8 0 4%,#34475b 22%,#111d2b 65%,#050b12 78%,#718196 83%,#1a2735 90%);box-shadow:0 2px 5px #0008,inset 0 2px 4px #b8c8d955;touch-action:none;position:relative;cursor:ns-resize}
+.djPanelControls label::before{content:"";grid-column:2;grid-row:1;width:40px;height:40px;border:3px solid #34485d;border-radius:50%;background:radial-gradient(circle at 32% 27%,#8797a8 0 4%,#34475b 22%,#111d2b 65%,#050b12 78%,#718196 83%,#1a2735 90%);box-shadow:0 2px 5px #0008,inset 0 2px 4px #b8c8d955}
+.djPanelControls label::after{content:"";grid-column:2;grid-row:1;z-index:1;width:4px;height:12px;border-radius:3px;background:#fff;box-shadow:0 0 4px #fff;align-self:start;justify-self:center;margin-top:5px;transform:rotate(var(--knob-angle,0deg));transform-origin:50% 15px}
+.djPanelControls input{appearance:none;-webkit-appearance:none;grid-column:2;grid-row:1;z-index:2;width:40px;height:40px;min-width:40px;margin:0;border:0;background:transparent;opacity:0;touch-action:none;cursor:ns-resize}
 .djPanelControls input::-webkit-slider-runnable-track{height:34px;background:transparent}
 .djPanelControls input::-moz-range-track{height:34px;background:transparent}
-.djPanelControls input::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:13px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 4px #fff;transform:translateY(-1px)}
-.djPanelControls input::-moz-range-thumb{width:4px;height:13px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 4px #fff}
-.djPanelControls label:first-child input{border-color:#8d4c83;box-shadow:0 0 7px #c14c9c66,inset 0 2px 4px #b8c8d955}
+.djPanelControls input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;border:0;background:transparent}
+.djPanelControls input::-moz-range-thumb{width:40px;height:40px;border:0;background:transparent}
+.djPanelControls label:first-child::before{border-color:#8d4c83;box-shadow:0 0 7px #c14c9c66,inset 0 2px 4px #b8c8d955}
 .djPanelControls b{font-size:clamp(7px,1.55vw,9px);white-space:nowrap;color:#193d5d;font-variant-numeric:tabular-nums;justify-self:end}
-@media(max-height:700px){.djChannelPanel{padding:3px}.djPanelHeading{margin-bottom:2px}.djPanelControls{gap:1px}.djPanelControls label{min-height:34px;grid-template-columns:minmax(36px,.8fr) 32px minmax(25px,.7fr)}.djPanelControls input{width:30px;height:30px;min-width:30px}}
+@media(max-height:700px){.djChannelPanel{padding:3px}.djPanelHeading{margin-bottom:2px}.djPanelControls{gap:1px}.djPanelControls label{min-height:34px;grid-template-columns:minmax(36px,.8fr) 32px minmax(25px,.7fr)}.djPanelControls label::before{width:30px;height:30px}.djPanelControls label::after{margin-top:4px;height:9px;transform-origin:50% 13px}.djPanelControls input{width:30px;height:30px;min-width:30px}}
 /* Os dois canais ficam em colunas verticais, como strips de mesa profissional. */
 #djMode:not(.modeHidden) .djMixerBody{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr)}
 #djMode:not(.modeHidden) .djChannelPanel{height:100%;display:flex;flex-direction:column}
