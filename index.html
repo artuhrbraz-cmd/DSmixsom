@@ -393,6 +393,7 @@ input[type="range"]{
 .eqKnobs label{touch-action:pan-x}
 .autoCrossControls{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:7px 0 2px}
 #djAutoCross{border:1px solid #087ac4;border-radius:7px;padding:7px 8px;background:linear-gradient(135deg,#063f67,#087fc2);color:#fff;font-size:8px;font-weight:1000;box-shadow:0 0 9px #00cfff66;cursor:pointer}
+#djManualCross{border:1px solid #9b5bd1;border-radius:7px;padding:7px 8px;background:linear-gradient(135deg,#48236d,#9a4ac8);color:#fff;font-size:8px;font-weight:1000;box-shadow:0 0 9px #c66bff55;cursor:pointer}
 .autoCrossControls label{display:flex;align-items:center;gap:3px;color:#344556;font-size:7px;font-weight:900}
 #djAutoDuration{border:1px solid #8293a3;border-radius:5px;padding:4px;background:#f7fafc;color:#172536;font-size:8px}
 .jog{position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -531,7 +532,7 @@ input[type="range"]{
   <div class="djMasterStrip">
    <div class="masterLabel">MASTER</div>
    <div class="masterLed" id="djMasterLed"></div>
-   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="autoCrossControls"><button type="button" id="djAutoCross">▶ AUTO NO FIM DA FAIXA</button><label>DURAÇÃO <select id="djAutoDuration"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
+   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="autoCrossControls"><button type="button" id="djAutoCross">▶ AUTO NO FIM DA FAIXA</button><button type="button" id="djManualCross">⇄ TRANSIÇÃO AGORA</button><label>DURAÇÃO <select id="djAutoDuration"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
    <div class="masterReadout" id="djStatus">LOAD TRACKS TO MIX</div>
   </div>
   <div class="djStrip stripB">
@@ -1009,6 +1010,13 @@ function runDjAutoTransition(fromDeck){
   document.getElementById('djStatus').textContent='O navegador bloqueou o início automático do Deck '+toDeck+'. Toque em PLAY nesse deck e arme novamente.';
  });
 }
+function manualDjTransition(){
+ if(djAutoRunning){document.getElementById('djStatus').textContent='AGUARDE A TRANSIÇÃO ATUAL TERMINAR.';return;}
+ const fromDeck=getDjActiveDeck(),toDeck=fromDeck==='A'?'B':'A';
+ if(!djAudio[fromDeck].src||!djAudio[toDeck].src){document.getElementById('djStatus').textContent='CARREGUE UMA FAIXA NOS DOIS DECKS ANTES DE FAZER A TRANSIÇÃO.';return;}
+ djAutoArmed=false;djAutoTriggered={A:false,B:false};setDjAutoButton();
+ runDjAutoTransition(fromDeck);
+}
 function armDjAuto(){
  if(djAutoArmed||djAutoRunning){stopDjAuto('AUTOMAÇÃO DESATIVADA');return;}
  const x=Number(document.getElementById('djCross').value);
@@ -1028,6 +1036,7 @@ function checkDjAutoEnd(deck){
  }
 }
 document.getElementById('djAutoCross').addEventListener('click',armDjAuto);
+document.getElementById('djManualCross').addEventListener('click',manualDjTransition);
 document.getElementById('djCross').addEventListener('input',()=>{if(djAutoRunning||djAutoArmed)stopDjAuto('TRANSIÇÃO MANUAL • AUTOMAÇÃO DESARMADA');updateDjCross();});
 /* Toque e arraste no prato: scratch/seek real no áudio e rotação visual */
 for(const deck of ['A','B']){
