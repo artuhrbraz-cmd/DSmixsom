@@ -15,7 +15,7 @@
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DSmixsom">
@@ -146,7 +146,7 @@ body{min-height:100dvh}
 const audio=document.getElementById('audio'), fileInput=document.getElementById('file');
 let ctx, source, splitter, merger, analyserL, analyserR, masterGain, muted=false, previousMaster=.8;
 const params=[
- [{name:'GAIN',type:'gain',min:0,max:2,def:1},{name:'HIGH',type:'high',min:-15,max:15,def:0},{name:'MID HIGH',type:'midhigh',min:-15,max:15,def:0},{name:'MID LOW',type:'midlow',min:-15,max:15,def:0},{name:'MÉDIO',type:'mid',min:-15,max:15,def:0}],
+ [{name:'GAIN',type:'gain',min:0,max:2,def:1},{name:'HIGH',type:'high',min:-15,max:15,def:0},{name:'MID HIGH',type:'midhigh',min:-15,max:15,def:0},{name:'MID LOW',type:'midlow',min:-15,max:15,def:0},{name:'GRAVE',type:'low',min:-15,max:15,def:0}],
  [{name:'GAIN',type:'gain',min:0,max:2,def:1},{name:'HIGH',type:'high',min:-15,max:15,def:0},{name:'MID HIGH',type:'midhigh',min:-15,max:15,def:0},{name:'MID LOW',type:'midlow',min:-15,max:15,def:0},{name:'GRAVE',type:'low',min:-15,max:15,def:0}]
 ];
 let filters=[[],[]], gains=[];
@@ -159,14 +159,15 @@ function makeAudio(){
  for(let c=0;c<2;c++){
   let g=ctx.createGain();g.gain.value=1;gains[c]=g;
   let chain=g;
-  const defs=[['highpass',35,0],['lowshelf',100,0],['peaking',350,0],['peaking',1600,0],['highshelf',8000,0]];
-  defs.forEach((d,i)=>{let f=ctx.createBiquadFilter();f.type=d[0];f.frequency.value=d[1];f.Q.value= i===2||i===3?0.8:0.707;chain.connect(f);chain=f;filters[c][i]=f;});
+  const defs=[['highshelf',10000],['peaking',4000],['peaking',1000],['peaking',250],['lowshelf',80]];
+  defs.forEach((d,i)=>{let f=ctx.createBiquadFilter();f.type=d[0];f.frequency.value=d[1];f.Q.value=(d[0]==='peaking')?1.0:0.707;f.gain.value=0;chain.connect(f);chain=f;filters[c][i]=f;});
   let an=ctx.createAnalyser();an.fftSize=256;if(c===0)analyserL=an;else analyserR=an;
   chain.connect(an);an.connect(merger,0,c);
   splitter.connect(g,c);
  }
- masterGain=ctx.createGain();masterGain.gain.value=Number(document.getElementById('master').value);
- merger.connect(masterGain);masterGain.connect(ctx.destination);
+ masterGain=ctx.createGain();masterGain.gain.value=muted?0:Number(document.getElementById('master').value);
+ const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-3;limiter.knee.value=3;limiter.ratio.value=12;limiter.attack.value=0.003;limiter.release.value=0.18;
+ merger.connect(masterGain);masterGain.connect(limiter);limiter.connect(ctx.destination);
 }
 function setParam(c,i,v){
  if(!ctx)return;
@@ -182,12 +183,14 @@ function buildKnobs(){
    const knob=document.createElement('div');knob.className='knob';knob.setAttribute('role','slider');knob.setAttribute('aria-label',`Canal ${c+1} ${p.name}`);
    const val=document.createElement('div');val.className='knobval';
    let current=p.def;
-   function update(v){current=Math.max(p.min,Math.min(p.max,v));let pct=(current-p.min)/(p.max-p.min);knob.style.setProperty('--angle',`${-135+pct*270}deg`);val.textContent=p.type==='gain'?`${Math.round(current*100)}%`:`${current>0?'+':''}${current.toFixed(1)} dB`;knob.dataset.value=current;setParam(c,i,current);}
+   function update(v){current=Math.max(p.min,Math.min(p.max,v));let pct=(current-p.min)/(p.max-p.min);knob.style.setProperty('--angle',`${-135+pct*270}deg`);val.textContent=p.type==='gain'?`${Math.round(current*100)}%`:`${current>0?'+':''}${current.toFixed(1)} dB`;knob.dataset.value=current;knob.setAttribute('aria-valuenow',current);setParam(c,i,current);}
    let startY=0,startVal=0;
    knob.addEventListener('pointerdown',e=>{startY=e.clientY;startVal=current;knob.setPointerCapture(e.pointerId)});
    knob.addEventListener('pointermove',e=>{if(!knob.hasPointerCapture(e.pointerId))return;update(startVal+(startY-e.clientY)*(p.max-p.min)/160)});
    knob.addEventListener('wheel',e=>{e.preventDefault();update(current+(e.deltaY<0?1:-1)*(p.max-p.min)/100)},{passive:false});
    knob.addEventListener('dblclick',()=>update(p.def));
+   knob.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();update(current+(p.max-p.min)/100)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();update(current-(p.max-p.min)/100)}else if(e.key==='Home'){e.preventDefault();update(p.min)}else if(e.key==='End'){e.preventDefault();update(p.max)}else if(e.key==='0'){e.preventDefault();update(p.def)}});
+   knob.tabIndex=0;knob.setAttribute('aria-valuemin',p.min);knob.setAttribute('aria-valuemax',p.max);
    row.append(label,knob,val);root.append(row);update(p.def);
   });
  });
@@ -209,8 +212,8 @@ function updateMediaSession(){
    artist:'DSmixsom',
    album:'CLOF22 • FRONT USB',
    artwork:[
-    {src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},
-    {src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}
+    {src:'./icon-192.png',sizes:'192x192',type:'image/png'},
+    {src:'./icon-512.png',sizes:'512x512',type:'image/png'}
    ]
   });
   navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
