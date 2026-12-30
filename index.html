@@ -434,6 +434,64 @@ document.getElementById('onlineSearch').addEventListener('submit',async e=>{
 
 /* Instalação movida para script independente junto ao modal. */
 
+
+/* Modo DJ: dois players independentes com crossfader de áudio real */
+let djCtx=null,djModeActive=false,djTargetDeck='A';
+const djAudio={A:document.getElementById('djAudioA'),B:document.getElementById('djAudioB')};
+const djNodes={};
+function initDjAudio(){
+ if(djCtx)return;
+ djCtx=new (window.AudioContext||window.webkitAudioContext)();
+ for(const deck of ['A','B']){
+  const src=djCtx.createMediaElementSource(djAudio[deck]);
+  const gain=djCtx.createGain();gain.gain.value=0.707;
+  src.connect(gain);gain.connect(djCtx.destination);djNodes[deck]={src,gain};
+ }
+ updateDjCross();
+}
+function updateDjCross(){
+ if(!djCtx)return;
+ const x=Number(document.getElementById('djCross').value)/100;
+ djNodes.A.gain.gain.setTargetAtTime(Math.cos(x*Math.PI/2)*Number(document.getElementById('djVolA').value),djCtx.currentTime,.02);
+ djNodes.B.gain.gain.setTargetAtTime(Math.sin(x*Math.PI/2)*Number(document.getElementById('djVolB').value),djCtx.currentTime,.02);
+}
+function loadDjFile(deck,file){
+ if(!file)return;initDjAudio();const a=djAudio[deck];a.src=URL.createObjectURL(file);a.load();
+ document.getElementById('djTrack'+deck).textContent=file.name;
+ document.getElementById('djState'+deck).textContent='FAIXA CARREGADA';
+ document.getElementById('djStatus').textContent='Deck '+deck+' carregado. Você pode iniciar a reprodução.';
+}
+function loadDjUrl(deck,url,name){
+ initDjAudio();const a=djAudio[deck];a.crossOrigin='anonymous';a.src=url;a.load();
+ document.getElementById('djTrack'+deck).textContent=name;
+ document.getElementById('djState'+deck).textContent='PRÉVIA ONLINE';
+ document.getElementById('djStatus').textContent='Prévia online carregada no Deck '+deck+'.';
+}
+for(const deck of ['A','B']){
+ document.getElementById('djLoad'+deck).onclick=()=>document.getElementById('djFile'+deck).click();
+ document.getElementById('djFile'+deck).onchange=e=>loadDjFile(deck,e.target.files[0]);
+ document.getElementById('djPlay'+deck).onclick=async()=>{
+  const a=djAudio[deck];if(!a.src){document.getElementById('djFile'+deck).click();return;}
+  initDjAudio();await djCtx.resume();
+  if(a.paused){try{await a.play();document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';}catch(e){document.getElementById('djStatus').textContent='Não foi possível reproduzir o Deck '+deck+'.';}}
+  else{a.pause();document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='PAUSADO';}
+ };
+ document.getElementById('djCue'+deck).onclick=()=>{const a=djAudio[deck];a.pause();a.currentTime=0;document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='CUE • INÍCIO';};
+ document.getElementById('djVol'+deck).oninput=()=>updateDjCross();
+ djAudio[deck].ontimeupdate=()=>{
+  const a=djAudio[deck],dur=a.duration||0;
+  document.getElementById('djSeek'+deck).value=dur?Math.round(a.currentTime/dur*1000):0;
+  const fmt=t=>String(Math.floor((t||0)/60)).padStart(2,'0')+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
+  document.getElementById('djTime'+deck).textContent=fmt(a.currentTime)+' / '+fmt(dur);
+ };
+ djAudio[deck].onended=()=>{document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='FINALIZADA';};
+ document.getElementById('djSeek'+deck).oninput=e=>{const a=djAudio[deck];if(a.duration)a.currentTime=Number(e.target.value)/1000*a.duration;};
+}
+document.getElementById('djCross').oninput=updateDjCross;
+document.getElementById('openSoundMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('soundMode').classList.remove('modeHidden');};
+document.getElementById('openDjMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('djMode').classList.remove('modeHidden');djModeActive=true;};
+document.getElementById('backHome').onclick=()=>{document.getElementById('djMode').classList.add('modeHidden');document.getElementById('soundMode').classList.add('modeHidden');document.getElementById('homeMenu').classList.remove('modeHidden');djModeActive=false;};
+document.getElementById('djOnline').onclick=()=>{djTargetDeck='A';const chosen=window.prompt('Carregar prévia online em qual deck? Digite A ou B.','A');if(chosen&&/^b$/i.test(chosen.trim()))djTargetDeck='B';onlineShade.classList.add('show');document.getElementById('onlineQuery').focus();};
 </script>
 </body>
 </html>
