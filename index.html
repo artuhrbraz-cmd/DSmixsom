@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="manifest" href="manifest.webmanifest?v=23">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -326,6 +326,16 @@ button:disabled::after{background:#78818a;box-shadow:0 0 3px #78818a}
  .header .model{font-size:19px;letter-spacing:-1px}
 }
 
+
+/* RGB toggle */
+.rgbToggle{border:1px solid #45617d;border-radius:7px;background:#102238;color:#8fffd0;padding:7px 8px;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer}
+.rgbToggle[aria-pressed="false"]{color:#c3ceda;border-color:#536170;background:#202a35}
+body.rgb-off .knob::before,body.rgb-off .control::after,body.rgb-off .filebtn::after,body.rgb-off .djButtons button::after,body.rgb-off .djBack::after,body.rgb-off .djSearch::after,body.rgb-off .action::after,body.rgb-off .modeCard::after{display:none!important;animation:none!important}
+body.rgb-off .knob{box-shadow:0 0 0 2px #070b12,inset 0 3px 7px #91a9c7!important}
+body.rgb-off input[type="range"],body.rgb-off .fader,body.rgb-off #djCross{filter:none!important}
+body.rgb-off .djDeck .jog{box-shadow:0 0 0 2px #40516a!important}
+body.rgb-off .djDeck.deckB .jog{box-shadow:0 0 0 2px #76519a!important}
+
 /* RGB UNDERGLOW: halo RGB animado nos controles de regulagem */
 @keyframes dsmixRgbPulse{
   0%{filter:hue-rotate(0deg);opacity:.72}
@@ -466,7 +476,7 @@ input[type="range"]{
  <p class="homeFoot">DSmixsom • DOIS EQUIPAMENTOS, UM APLICATIVO</p>
 </section>
 <main class="app modeHidden" id="soundMode">
- <div class="top"><span class="brand">DSmixsom <span style="color:#4c9dff">CLOF22</span></span><div class="topTools"><span class="pill">DSP • STEREO</span><button class="refreshBtn" id="refreshSound" type="button">↻ ATUALIZAR</button></div></div>
+ <div class="top"><span class="brand">DSmixsom <span style="color:#4c9dff">CLOF22</span></span><div class="topTools"><span class="pill">DSP • STEREO</span><button class="rgbToggle" id="rgbToggleSound" type="button" aria-pressed="true">RGB: ON</button><button class="refreshBtn" id="refreshSound" type="button">↻ ATUALIZAR</button></div></div>
  <section class="console">
   <div class="header"><button class="filebtn" id="openFile">▣ ARQUIVO<small>ADICIONAR MÚSICAS / PASTA</small></button><button class="soundBack" id="backHomeSound" type="button">← MENU</button><div class="model">CLOF22</div></div>
   <input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac" multiple>
@@ -501,7 +511,7 @@ input[type="range"]{
  <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
 </main>
 <section class="djMode modeHidden" id="djMode">
- <header class="djHeader"><button class="djBack" id="backHome">← MENU</button><div><b>DS<span>mixsom</span></b><small>MESA DE DJ • 2 DECKS</small></div><div class="djHeadActions"><button class="djSearch" id="djOnline">ONLINE</button><button class="refreshBtn" id="refreshDj" type="button">↻ ATUALIZAR</button></div></header>
+ <header class="djHeader"><button class="djBack" id="backHome">← MENU</button><div><b>DS<span>mixsom</span></b><small>MESA DE DJ • 2 DECKS</small></div><div class="djHeadActions"><button class="djSearch" id="djOnline">ONLINE</button><button class="rgbToggle" id="rgbToggleDj" type="button" aria-pressed="true">RGB: ON</button><button class="refreshBtn" id="refreshDj" type="button">↻ ATUALIZAR</button></div></header>
  <div class="djDecks">
   <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogA" role="slider" aria-label="Disco do Deck A"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
   <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogB" role="slider" aria-label="Disco do Deck B"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
@@ -930,6 +940,10 @@ for(const deck of ['A','B']){
 }
 
 
+</script>
+
+<script>
+(function(){const key="dsmixsom-rgb-enabled";let enabled=true;try{const saved=localStorage.getItem(key);if(saved!==null)enabled=saved!=="0";}catch(e){}const buttons=[document.getElementById("rgbToggleSound"),document.getElementById("rgbToggleDj")].filter(Boolean);function render(){document.body.classList.toggle("rgb-off",!enabled);buttons.forEach(b=>{b.textContent=enabled?"RGB: ON":"RGB: OFF";b.setAttribute("aria-pressed",String(enabled));b.setAttribute("aria-label",enabled?"Desligar LEDs RGB":"Ligar LEDs RGB");});}buttons.forEach(b=>b.addEventListener("click",()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?"1":"0");}catch(e){}render();}));render();})();
 </script>
 </body>
 </html>
