@@ -872,7 +872,7 @@ document.getElementById('djCross').oninput=updateDjCross;
 document.getElementById('refreshSound').onclick=refreshApp;
 document.getElementById('refreshDj').onclick=refreshApp;
 document.getElementById('openSoundMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('soundMode').classList.remove('modeHidden');requestModeOrientation('sound');};
-document.getElementById('openDjMode').onclick=()=>{syncSoundChannelsToDj();document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('djMode').classList.remove('modeHidden');djModeActive=true;requestModeOrientation('dj');};
+document.getElementById('openDjMode').onclick=()=>{const home=document.getElementById('homeMenu'),dj=document.getElementById('djMode');home.classList.add('modeHidden');dj.classList.remove('modeHidden');djModeActive=true;try{syncSoundChannelsToDj();}catch(err){const status=document.getElementById('djStatus');if(status)status.textContent='Mesa de DJ aberta. Algumas regulagens não foram sincronizadas: '+(err&&err.message?err.message:'erro interno')+'.';}requestModeOrientation('dj');};
 document.getElementById('backHome').onclick=()=>{document.getElementById('djMode').classList.add('modeHidden');document.getElementById('soundMode').classList.add('modeHidden');document.getElementById('homeMenu').classList.remove('modeHidden');djModeActive=false;requestModeOrientation('sound');};
 
 document.getElementById('backHomeSound').onclick=()=>{
