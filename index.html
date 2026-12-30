@@ -363,7 +363,7 @@ document.getElementById('onlineSearch').addEventListener('submit',async e=>{
    const artist=document.createElement('small');artist.textContent=item.artistName||'Artista';
    info.append(title,artist);
    const play=document.createElement('button');play.type='button';play.textContent='TOCAR';
-   play.onclick=()=>{playlist=[{name:(item.trackName||'Faixa')+' — '+(item.artistName||'') ,previewUrl:item.previewUrl,artwork:item.artworkUrl100}];playlistIndex=0;updatePlaylistInfo();playIndex(0,true);onlineShade.classList.remove('show');document.getElementById('lcdText').textContent='ONLINE';};
+   play.onclick=()=>{playlist.push({name:(item.trackName||'Faixa')+' — '+(item.artistName||''),previewUrl:item.previewUrl,artwork:item.artworkUrl100});updatePlaylistInfo();playIndex(playlist.length-1,true);onlineShade.classList.remove('show');document.getElementById('lcdText').textContent='ONLINE';};
    row.append(cover,info,play);box.append(row);
   });
   if(!box.children.length)box.textContent='Nenhuma prévia disponível para esta pesquisa.';
