@@ -377,6 +377,22 @@ input[type="range"]{
  .knob::before,.control::after,.filebtn::after,.djButtons button::after,.djBack::after,.djSearch::after,.action::after,.modeCard::after{animation:none}
 }
 
+
+/* DJ CONTROL FIX + VINYL SCRATCH + AUTO CROSSFADER */
+.eqDial{touch-action:pan-x!important;cursor:ew-resize;position:relative;z-index:2}
+.eqKnobs label{touch-action:pan-x}
+.autoCrossControls{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:7px 0 2px}
+#djAutoCross{border:1px solid #087ac4;border-radius:7px;padding:7px 8px;background:linear-gradient(135deg,#063f67,#087fc2);color:#fff;font-size:8px;font-weight:1000;box-shadow:0 0 9px #00cfff66;cursor:pointer}
+.autoCrossControls label{display:flex;align-items:center;gap:3px;color:#344556;font-size:7px;font-weight:900}
+#djAutoDuration{border:1px solid #8293a3;border-radius:5px;padding:4px;background:#f7fafc;color:#172536;font-size:8px}
+.jog{position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.jog:active{cursor:grabbing}
+.jog.spinning{animation:dsmixVinylSpin 1.8s linear infinite}
+.jog.scratching{filter:brightness(1.3) drop-shadow(0 0 12px #00e5ff)}
+@keyframes dsmixVinylSpin{to{transform:rotate(360deg)}}
+.jogCore{pointer-events:none}
+@media(max-width:390px){#djAutoCross{font-size:7px;padding:6px 5px}.autoCrossControls{gap:3px}}
+
 </style>
 </head>
 <body>
@@ -424,6 +440,93 @@ input[type="range"]{
  later.addEventListener('click',()=>{shade.classList.remove('show');shade.style.display='none';});
  window.addEventListener('appinstalled',()=>{shade.classList.remove('show');shade.style.display='none';});
 })();
+
+/* Corrige a aplicação dos EQs mesmo quando regulados antes de carregar uma faixa */
+function applyDjEqValues(){
+ for(const deck of ['A','B']){
+  const bands=['LOW','MID','HIGH'];
+  bands.forEach((band,index)=>{
+   const input=document.getElementById('djEq'+deck+band);
+   const value=Number(input.value);
+   if(djEqFilters[deck][index]&&djCtx)djEqFilters[deck][index].gain.setValueAtTime(value,djCtx.currentTime);
+   document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
+  });
+ }
+}
+const originalInitDjAudio=initDjAudio;
+initDjAudio=function(){
+ originalInitDjAudio();
+ applyDjEqValues();
+ updateDjCross();
+};
+let djAutoFrame=0,djAutoRunning=false;
+function stopDjAuto(reason='CONTROLE MANUAL'){
+ if(djAutoFrame)cancelAnimationFrame(djAutoFrame);
+ djAutoFrame=0;djAutoRunning=false;
+ const button=document.getElementById('djAutoCross');
+ if(button){button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active')}
+ if(reason)document.getElementById('djStatus').textContent=reason;
+}
+function startDjAuto(){
+ if(!djCtx)initDjAudio();
+ const slider=document.getElementById('djCross');
+ const start=Number(slider.value),end=start<50?100:0;
+ const duration=Number(document.getElementById('djAutoDuration').value)*1000;
+ const began=performance.now();
+ stopDjAuto('');
+ djAutoRunning=true;
+ const button=document.getElementById('djAutoCross');
+ button.textContent=end===100?'■ PARAR • A → B':'■ PARAR • B → A';
+ button.classList.add('active');
+ document.getElementById('djStatus').textContent=end===100?'TRANSIÇÃO AUTOMÁTICA • DECK A → B':'TRANSIÇÃO AUTOMÁTICA • DECK B → A';
+ const step=now=>{
+  if(!djAutoRunning)return;
+  const t=Math.min(1,(now-began)/duration);
+  const eased=t*t*(3-2*t);
+  slider.value=String(Math.round(start+(end-start)*eased));
+  updateDjCross();
+  if(t<1)djAutoFrame=requestAnimationFrame(step);
+  else{djAutoFrame=0;djAutoRunning=false;button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active');document.getElementById('djStatus').textContent='TRANSIÇÃO CONCLUÍDA • DECK '+(end===100?'B':'A')+' EM DESTAQUE';}
+ };
+ djAutoFrame=requestAnimationFrame(step);
+}
+document.getElementById('djAutoCross').addEventListener('click',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO AUTOMÁTICA INTERROMPIDA');else startDjAuto();});
+document.getElementById('djCross').addEventListener('input',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO MANUAL');updateDjCross();});
+/* Toque e arraste no prato: scratch/seek real no áudio e rotação visual */
+for(const deck of ['A','B']){
+ const jog=document.getElementById('djJog'+deck),trackAudio=djAudio[deck];
+ let lastY=0,lastAngle=null,wasPlaying=false,scratchVelocity=0;
+ jog.addEventListener('pointerdown',e=>{
+  if(!trackAudio.src)return;
+  e.preventDefault();jog.setPointerCapture(e.pointerId);
+  lastY=e.clientY;lastAngle=Math.atan2(e.clientY-(jog.getBoundingClientRect().top+jog.clientHeight/2),e.clientX-(jog.getBoundingClientRect().left+jog.clientWidth/2));
+  wasPlaying=!trackAudio.paused;
+  jog.classList.add('scratching');
+  document.getElementById('djState'+deck).textContent='SCRATCH';
+ });
+ jog.addEventListener('pointermove',e=>{
+  if(!jog.hasPointerCapture(e.pointerId)||!trackAudio.src)return;
+  e.preventDefault();
+  const rect=jog.getBoundingClientRect();
+  const angle=Math.atan2(e.clientY-(rect.top+rect.height/2),e.clientX-(rect.left+rect.width/2));
+  let delta=angle-lastAngle;
+  if(delta>Math.PI)delta-=Math.PI*2;if(delta< -Math.PI)delta+=Math.PI*2;
+  const vertical=e.clientY-lastY;
+  const deltaSeconds=Math.abs(delta)>.015?delta*0.55:-vertical*0.035;
+  if(Number.isFinite(trackAudio.duration))trackAudio.currentTime=Math.max(0,Math.min(trackAudio.duration,trackAudio.currentTime+deltaSeconds));
+  lastY=e.clientY;lastAngle=angle;
+ });
+ const finish=()=>{
+  jog.classList.remove('scratching');
+  if(wasPlaying&&!trackAudio.paused)document.getElementById('djState'+deck).textContent='TOCANDO';
+  else if(trackAudio.src)document.getElementById('djState'+deck).textContent='PAUSADO • CUE';
+ };
+ jog.addEventListener('pointerup',finish);jog.addEventListener('pointercancel',finish);
+ trackAudio.addEventListener('play',()=>jog.classList.add('spinning'));
+ trackAudio.addEventListener('pause',()=>jog.classList.remove('spinning'));
+ trackAudio.addEventListener('ended',()=>jog.classList.remove('spinning'));
+}
+
 </script>
 
 <div class="onlineShade" id="onlineShade" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
@@ -484,8 +587,8 @@ input[type="range"]{
 <section class="djMode modeHidden" id="djMode">
  <header class="djHeader"><button class="djBack" id="backHome">← MENU</button><div><b>DS<span>mixsom</span></b><small>MESA DE DJ • 2 DECKS</small></div><div class="djHeadActions"><button class="djSearch" id="djOnline">ONLINE</button><button class="refreshBtn" id="refreshDj" type="button">↻ ATUALIZAR</button></div></header>
  <div class="djDecks">
-  <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
-  <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
+  <article class="djDeck deckA"><div class="deckHead"><b>DECK A</b><span id="djStateA">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogA" role="slider" aria-label="Disco do Deck A"><div class="jogCore">A</div></div><div class="djTrack" id="djTrackA">Nenhuma música carregada</div><div class="djTime" id="djTimeA">00:00 / 00:00</div><input class="djSeek" id="djSeekA" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadA">CARREGAR</button><button id="djPlayA" class="djPlay">▶</button><button id="djCueA">CUE</button></div><label>VOLUME A <input id="djVolA" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileA" type="file" accept="audio/*" hidden></article>
+  <article class="djDeck deckB"><div class="deckHead"><b>DECK B</b><span id="djStateB">AGUARDANDO FAIXA</span></div><div class="jog" id="djJogB" role="slider" aria-label="Disco do Deck B"><div class="jogCore">B</div></div><div class="djTrack" id="djTrackB">Nenhuma música carregada</div><div class="djTime" id="djTimeB">00:00 / 00:00</div><input class="djSeek" id="djSeekB" type="range" min="0" max="1000" value="0"><div class="djButtons"><button id="djLoadB">CARREGAR</button><button id="djPlayB" class="djPlay">▶</button><button id="djCueB">CUE</button></div><label>VOLUME B <input id="djVolB" type="range" min="0" max="1" step=".01" value="1"></label><input id="djFileB" type="file" accept="audio/*" hidden></article>
  </div>
  <section class="djMixer">
  <div class="djMixerTitle"><span>DSMIXSOM</span> • PROFESSIONAL DJ MIXER <i>● POWER</i></div>
@@ -502,7 +605,7 @@ input[type="range"]{
   <div class="djMasterStrip">
    <div class="masterLabel">MASTER</div>
    <div class="masterLed" id="djMasterLed"></div>
-   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
+   <div class="crossSection"><div class="djCrossLabels"><span>A</span><b>CROSSFADER</b><span>B</span></div><input id="djCross" type="range" min="0" max="100" value="50"><div class="autoCrossControls"><button type="button" id="djAutoCross">▶ TRANSIÇÃO AUTOMÁTICA</button><label>DURAÇÃO <select id="djAutoDuration"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="djCrossEnds"><span>◀ DECK A</span><span>DECK B ▶</span></div></div>
    <div class="masterReadout" id="djStatus">LOAD TRACKS TO MIX</div>
   </div>
   <div class="djStrip stripB">
