@@ -325,6 +325,58 @@ button:disabled::after{background:#78818a;box-shadow:0 0 3px #78818a}
  .soundBack{font-size:8px;padding:6px}
  .header .model{font-size:19px;letter-spacing:-1px}
 }
+
+/* RGB UNDERGLOW: halo RGB animado nos controles de regulagem */
+@keyframes dsmixRgbPulse{
+  0%{filter:hue-rotate(0deg);opacity:.72}
+  50%{filter:hue-rotate(180deg);opacity:1}
+  100%{filter:hue-rotate(360deg);opacity:.72}
+}
+.knob{
+  isolation:isolate;
+  z-index:0;
+  box-shadow:0 0 0 2px #070b12,0 0 9px #278dff99,0 0 17px #278dff55,inset 0 3px 7px #91a9c7;
+}
+.knob::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-7px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,#ff1744,#ff9100,#ffee00,#00e676,#00e5ff,#2979ff,#d500f9,#ff1744);
+  filter:blur(7px);
+  opacity:.9;
+  animation:dsmixRgbPulse 3.2s linear infinite;
+  pointer-events:none;
+}
+.knob:focus-visible{outline:2px solid #fff;outline-offset:9px}
+.control,.filebtn,.djButtons button,.djBack,.djSearch,.action,.modeCard{
+  position:relative;
+  isolation:isolate;
+}
+.control::after,.filebtn::after,.djButtons button::after,.djBack::after,.djSearch::after,.action::after,.modeCard::after{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  z-index:-1;
+  border-radius:inherit;
+  background:conic-gradient(#ff1744,#ff9100,#ffee00,#00e676,#00e5ff,#2979ff,#d500f9,#ff1744);
+  filter:blur(6px);
+  opacity:.48;
+  animation:dsmixRgbPulse 4s linear infinite;
+  pointer-events:none;
+}
+input[type="range"]{
+  filter:drop-shadow(0 0 3px #00d9ff) drop-shadow(0 0 5px #a000ff);
+  accent-color:#00d9ff;
+}
+.djDeck label input[type="range"]{accent-color:#00e5ff}
+#djCross{accent-color:#ff39d2;filter:drop-shadow(0 0 4px #ff39d2) drop-shadow(0 0 7px #00e5ff)}
+.fader{filter:drop-shadow(0 0 4px #00e5ff) drop-shadow(0 0 7px #bd00ff)}
+@media(prefers-reduced-motion:reduce){
+ .knob::before,.control::after,.filebtn::after,.djButtons button::after,.djBack::after,.djSearch::after,.action::after,.modeCard::after{animation:none}
+}
+
 </style>
 </head>
 <body>
