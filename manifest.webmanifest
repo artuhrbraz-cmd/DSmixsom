@@ -11,16 +11,16 @@
   "theme_color": "#080b12",
   "icons": [
     {
-      "src": "apple-touch-icon.png?v=3",
+      "src": "apple-touch-icon.png?v=11",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "apple-touch-icon.png?v=3",
+      "src": "apple-touch-icon.png?v=11",
       "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
