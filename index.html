@@ -811,14 +811,33 @@ for(const deck of ['A','B']){
  const picker=document.getElementById('djFile'+deck);
  document.getElementById('djLoad'+deck).addEventListener('click',e=>{e.preventDefault();try{picker.click();}catch(err){document.getElementById('djStatus').textContent='Não foi possível abrir os arquivos. Tente pelo Safari.';}});
  picker.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)loadDjFile(deck,file);picker.value='';});
- document.getElementById('djPlay'+deck).onclick=async()=>{
-  const a=djAudio[deck];if(!a.src){document.getElementById('djFile'+deck).click();return;}
-  const advanced=initDjAudio();
-  if(advanced&&djCtx&&djCtx.state==='suspended'){try{await djCtx.resume();}catch(e){document.getElementById('djStatus').textContent='Toque novamente para liberar o áudio.';return;}}
-  updateDjCross();
-  if(a.paused){try{await a.play();document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';document.getElementById('djStatus').textContent='Deck '+deck+' reproduzindo.';}catch(e){document.getElementById('djStatus').textContent='Reprodução bloqueada ou formato não suportado no Deck '+deck+'. Toque em PLAY novamente.';}}
-  else{a.pause();document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='PAUSADO';}
+ document.getElementById('djPlay'+deck).onclick=()=>{
+  const a=djAudio[deck],playButton=document.getElementById('djPlay'+deck),state=document.getElementById('djState'+deck),status=document.getElementById('djStatus');
+  if(!a.getAttribute('src')){picker.click();return;}
+  if(!a.paused){a.pause();return;}
+  try{
+   const advanced=initDjAudio();
+   updateDjCross();
+   /* IMPORTANTE: resume() e play() são chamados antes de qualquer await,
+      preservando o gesto do usuário exigido por Safari/iOS. */
+   const resumeTask=(advanced&&djCtx&&djCtx.state!=='running')?djCtx.resume():Promise.resolve();
+   const playTask=a.play();
+   playButton.textContent='…';state.textContent='INICIANDO…';status.textContent='Iniciando áudio no Deck '+deck+'…';
+   Promise.all([resumeTask,playTask]).then(()=>{
+    if(!a.paused){playButton.textContent='Ⅱ';state.textContent='TOCANDO';status.textContent='Deck '+deck+' reproduzindo.';}
+   }).catch(err=>{
+    playButton.textContent='▶';state.textContent='FALHA NA REPRODUÇÃO';
+    status.textContent='Falha ao tocar no Deck '+deck+': '+(err&&err.name?err.name:'erro de áudio')+'. Confira o formato do arquivo e toque novamente.';
+   });
+  }catch(err){
+   playButton.textContent='▶';state.textContent='FALHA NA REPRODUÇÃO';
+   status.textContent='Erro no Deck '+deck+': '+(err&&err.message?err.message:'não foi possível iniciar o áudio');
+  }
  };
+ a.addEventListener('playing',()=>{playButton.textContent='Ⅱ';state.textContent='TOCANDO';});
+ a.addEventListener('pause',()=>{playButton.textContent='▶';if(!a.ended&&a.currentTime>0)state.textContent='PAUSADO';});
+ a.addEventListener('waiting',()=>{state.textContent='CARREGANDO ÁUDIO…';});
+ a.addEventListener('error',()=>{playButton.textContent='▶';state.textContent='ERRO NO ÁUDIO';status.textContent='Erro de leitura no Deck '+deck+' (código '+(a.error?a.error.code:'?')+').';});
  document.getElementById('djCue'+deck).onclick=()=>{const a=djAudio[deck];a.pause();a.currentTime=0;document.getElementById('djPlay'+deck).textContent='▶';document.getElementById('djState'+deck).textContent='CUE • INÍCIO';};
  document.getElementById('djVol'+deck).oninput=()=>updateDjCross();
  djAudio[deck].ontimeupdate=()=>{
