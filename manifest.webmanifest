@@ -3,30 +3,15 @@
   "name": "DSmixsom — Mesa de Som e Mesa de DJ",
   "short_name": "DSmixsom",
   "description": "Mesa de som automotivo e mesa de DJ com dois decks independentes.",
-  "start_url": "./?v=22",
+  "start_url": "./?v=23",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#080b12",
   "theme_color": "#080b12",
   "icons": [
-    {
-      "src": "apple-touch-icon.png?v=14",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "apple-touch-icon.png?v=14",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "apple-touch-icon.png?v=14",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    {"src": "apple-touch-icon.png?v=14", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "apple-touch-icon.png?v=14", "sizes": "180x180", "type": "image/png", "purpose": "maskable"},
+    {"src": "apple-touch-icon.png?v=14", "sizes": "180x180", "type": "image/png", "purpose": "any"}
   ]
 }
