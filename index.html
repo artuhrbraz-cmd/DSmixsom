@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=26">
+<link rel="manifest" href="manifest.webmanifest?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -816,22 +816,34 @@ for(const deck of ['A','B']){
   if(!a.getAttribute('src')){picker.click();return;}
   if(!a.paused){a.pause();return;}
   try{
-   const advanced=initDjAudio();
-   updateDjCross();
-   /* IMPORTANTE: resume() e play() são chamados antes de qualquer await,
-      preservando o gesto do usuário exigido por Safari/iOS. */
-   const resumeTask=(advanced&&djCtx&&djCtx.state!=='running')?djCtx.resume():Promise.resolve();
+   /* Primeiro inicia o elemento HTMLAudio nativo. O Web Audio só é conectado
+      depois que o Safari confirma a reprodução e o AudioContext está ativo.
+      Assim, uma falha de EQ/crossfader não bloqueia a música. */
+   let resumeTask=Promise.resolve();
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(AudioContextClass){
+    if(!djCtx)djCtx=new AudioContextClass();
+    if(djCtx.state!=='running')resumeTask=djCtx.resume();
+   }
    const playTask=a.play();
    playButton.textContent='…';state.textContent='INICIANDO…';status.textContent='Iniciando áudio no Deck '+deck+'…';
-   Promise.all([resumeTask,playTask]).then(()=>{
-    if(!a.paused){playButton.textContent='Ⅱ';state.textContent='TOCANDO';status.textContent='Deck '+deck+' reproduzindo.';}
+   Promise.resolve(playTask).then(()=>{
+    playButton.textContent='Ⅱ';state.textContent='TOCANDO';status.textContent='Deck '+deck+' reproduzindo.';
+    Promise.resolve(resumeTask).then(()=>{
+     if(djCtx&&djCtx.state==='running'&&!djWebAudioReady){
+      const ready=initDjAudio();
+      if(ready){applyDjEqValues();updateDjCross();}
+     }
+    }).catch(()=>{
+     status.textContent='Deck '+deck+' tocando em modo compatível. EQ e crossfader avançados indisponíveis neste momento.';
+    });
    }).catch(err=>{
     playButton.textContent='▶';state.textContent='FALHA NA REPRODUÇÃO';
-    status.textContent='Falha ao tocar no Deck '+deck+': '+(err&&err.name?err.name:'erro de áudio')+'. Confira o formato do arquivo e toque novamente.';
+    status.textContent='Falha ao tocar no Deck '+deck+': '+(err&&err.name?err.name:'erro de áudio')+'. Verifique o arquivo e tente novamente.';
    });
   }catch(err){
    playButton.textContent='▶';state.textContent='FALHA NA REPRODUÇÃO';
-   status.textContent='Erro no Deck '+deck+': '+(err&&err.message?err.message:'não foi possível iniciar o áudio');
+   status.textContent='Erro no Deck '+deck+': '+(err&&err.name?err.name:(err&&err.message?err.message:'não foi possível iniciar o áudio'));
   }
  };
  djAudio[deck].addEventListener('playing',()=>{document.getElementById('djPlay'+deck).textContent='Ⅱ';document.getElementById('djState'+deck).textContent='TOCANDO';});
