@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=19">
+<link rel="manifest" href="manifest.webmanifest?v=22">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -408,6 +408,7 @@ input[type="range"]{
  </div>
 </div>
 <script>
+
 (function(){
  const shade=document.getElementById('installShade');
  const action=document.getElementById('installNow');
@@ -441,91 +442,6 @@ input[type="range"]{
  window.addEventListener('appinstalled',()=>{shade.classList.remove('show');shade.style.display='none';});
 })();
 
-/* Corrige a aplicação dos EQs mesmo quando regulados antes de carregar uma faixa */
-function applyDjEqValues(){
- for(const deck of ['A','B']){
-  const bands=['LOW','MID','HIGH'];
-  bands.forEach((band,index)=>{
-   const input=document.getElementById('djEq'+deck+band);
-   const value=Number(input.value);
-   if(djEqFilters[deck][index]&&djCtx)djEqFilters[deck][index].gain.setValueAtTime(value,djCtx.currentTime);
-   document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
-  });
- }
-}
-const originalInitDjAudio=initDjAudio;
-initDjAudio=function(){
- originalInitDjAudio();
- applyDjEqValues();
- updateDjCross();
-};
-let djAutoFrame=0,djAutoRunning=false;
-function stopDjAuto(reason='CONTROLE MANUAL'){
- if(djAutoFrame)cancelAnimationFrame(djAutoFrame);
- djAutoFrame=0;djAutoRunning=false;
- const button=document.getElementById('djAutoCross');
- if(button){button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active')}
- if(reason)document.getElementById('djStatus').textContent=reason;
-}
-function startDjAuto(){
- if(!djCtx)initDjAudio();
- const slider=document.getElementById('djCross');
- const start=Number(slider.value),end=start<50?100:0;
- const duration=Number(document.getElementById('djAutoDuration').value)*1000;
- const began=performance.now();
- stopDjAuto('');
- djAutoRunning=true;
- const button=document.getElementById('djAutoCross');
- button.textContent=end===100?'■ PARAR • A → B':'■ PARAR • B → A';
- button.classList.add('active');
- document.getElementById('djStatus').textContent=end===100?'TRANSIÇÃO AUTOMÁTICA • DECK A → B':'TRANSIÇÃO AUTOMÁTICA • DECK B → A';
- const step=now=>{
-  if(!djAutoRunning)return;
-  const t=Math.min(1,(now-began)/duration);
-  const eased=t*t*(3-2*t);
-  slider.value=String(Math.round(start+(end-start)*eased));
-  updateDjCross();
-  if(t<1)djAutoFrame=requestAnimationFrame(step);
-  else{djAutoFrame=0;djAutoRunning=false;button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active');document.getElementById('djStatus').textContent='TRANSIÇÃO CONCLUÍDA • DECK '+(end===100?'B':'A')+' EM DESTAQUE';}
- };
- djAutoFrame=requestAnimationFrame(step);
-}
-document.getElementById('djAutoCross').addEventListener('click',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO AUTOMÁTICA INTERROMPIDA');else startDjAuto();});
-document.getElementById('djCross').addEventListener('input',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO MANUAL');updateDjCross();});
-/* Toque e arraste no prato: scratch/seek real no áudio e rotação visual */
-for(const deck of ['A','B']){
- const jog=document.getElementById('djJog'+deck),trackAudio=djAudio[deck];
- let lastY=0,lastAngle=null,wasPlaying=false,scratchVelocity=0;
- jog.addEventListener('pointerdown',e=>{
-  if(!trackAudio.src)return;
-  e.preventDefault();jog.setPointerCapture(e.pointerId);
-  lastY=e.clientY;lastAngle=Math.atan2(e.clientY-(jog.getBoundingClientRect().top+jog.clientHeight/2),e.clientX-(jog.getBoundingClientRect().left+jog.clientWidth/2));
-  wasPlaying=!trackAudio.paused;
-  jog.classList.add('scratching');
-  document.getElementById('djState'+deck).textContent='SCRATCH';
- });
- jog.addEventListener('pointermove',e=>{
-  if(!jog.hasPointerCapture(e.pointerId)||!trackAudio.src)return;
-  e.preventDefault();
-  const rect=jog.getBoundingClientRect();
-  const angle=Math.atan2(e.clientY-(rect.top+rect.height/2),e.clientX-(rect.left+rect.width/2));
-  let delta=angle-lastAngle;
-  if(delta>Math.PI)delta-=Math.PI*2;if(delta< -Math.PI)delta+=Math.PI*2;
-  const vertical=e.clientY-lastY;
-  const deltaSeconds=Math.abs(delta)>.015?delta*0.55:-vertical*0.035;
-  if(Number.isFinite(trackAudio.duration))trackAudio.currentTime=Math.max(0,Math.min(trackAudio.duration,trackAudio.currentTime+deltaSeconds));
-  lastY=e.clientY;lastAngle=angle;
- });
- const finish=()=>{
-  jog.classList.remove('scratching');
-  if(wasPlaying&&!trackAudio.paused)document.getElementById('djState'+deck).textContent='TOCANDO';
-  else if(trackAudio.src)document.getElementById('djState'+deck).textContent='PAUSADO • CUE';
- };
- jog.addEventListener('pointerup',finish);jog.addEventListener('pointercancel',finish);
- trackAudio.addEventListener('play',()=>jog.classList.add('spinning'));
- trackAudio.addEventListener('pause',()=>jog.classList.remove('spinning'));
- trackAudio.addEventListener('ended',()=>jog.classList.remove('spinning'));
-}
 
 </script>
 
@@ -925,6 +841,95 @@ function animateDjMeters(){
 ['A','B'].forEach(deck=>['High','Mid','Low'].forEach(band=>{
  const key=band.toUpperCase();document.getElementById('djEq'+deck+key).addEventListener('input',e=>updateDjEq(deck,key,e.target.value));
 }));
+</script>
+<script>
+/* Corrige a aplicação dos EQs mesmo quando regulados antes de carregar uma faixa */
+function applyDjEqValues(){
+ for(const deck of ['A','B']){
+  const bands=['LOW','MID','HIGH'];
+  bands.forEach((band,index)=>{
+   const input=document.getElementById('djEq'+deck+band);
+   const value=Number(input.value);
+   if(djEqFilters[deck][index]&&djCtx)djEqFilters[deck][index].gain.setValueAtTime(value,djCtx.currentTime);
+   document.getElementById('djVal'+deck+band).textContent=(value>0?'+':'')+value+' dB';
+  });
+ }
+}
+const originalInitDjAudio=initDjAudio;
+initDjAudio=function(){
+ originalInitDjAudio();
+ applyDjEqValues();
+ updateDjCross();
+};
+let djAutoFrame=0,djAutoRunning=false;
+function stopDjAuto(reason='CONTROLE MANUAL'){
+ if(djAutoFrame)cancelAnimationFrame(djAutoFrame);
+ djAutoFrame=0;djAutoRunning=false;
+ const button=document.getElementById('djAutoCross');
+ if(button){button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active')}
+ if(reason)document.getElementById('djStatus').textContent=reason;
+}
+function startDjAuto(){
+ if(!djCtx)initDjAudio();
+ const slider=document.getElementById('djCross');
+ const start=Number(slider.value),end=start<50?100:0;
+ const duration=Number(document.getElementById('djAutoDuration').value)*1000;
+ const began=performance.now();
+ stopDjAuto('');
+ djAutoRunning=true;
+ const button=document.getElementById('djAutoCross');
+ button.textContent=end===100?'■ PARAR • A → B':'■ PARAR • B → A';
+ button.classList.add('active');
+ document.getElementById('djStatus').textContent=end===100?'TRANSIÇÃO AUTOMÁTICA • DECK A → B':'TRANSIÇÃO AUTOMÁTICA • DECK B → A';
+ const step=now=>{
+  if(!djAutoRunning)return;
+  const t=Math.min(1,(now-began)/duration);
+  const eased=t*t*(3-2*t);
+  slider.value=String(Math.round(start+(end-start)*eased));
+  updateDjCross();
+  if(t<1)djAutoFrame=requestAnimationFrame(step);
+  else{djAutoFrame=0;djAutoRunning=false;button.textContent='▶ TRANSIÇÃO AUTOMÁTICA';button.classList.remove('active');document.getElementById('djStatus').textContent='TRANSIÇÃO CONCLUÍDA • DECK '+(end===100?'B':'A')+' EM DESTAQUE';}
+ };
+ djAutoFrame=requestAnimationFrame(step);
+}
+document.getElementById('djAutoCross').addEventListener('click',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO AUTOMÁTICA INTERROMPIDA');else startDjAuto();});
+document.getElementById('djCross').addEventListener('input',()=>{if(djAutoRunning)stopDjAuto('TRANSIÇÃO MANUAL');updateDjCross();});
+/* Toque e arraste no prato: scratch/seek real no áudio e rotação visual */
+for(const deck of ['A','B']){
+ const jog=document.getElementById('djJog'+deck),trackAudio=djAudio[deck];
+ let lastY=0,lastAngle=null,wasPlaying=false,scratchVelocity=0;
+ jog.addEventListener('pointerdown',e=>{
+  if(!trackAudio.src)return;
+  e.preventDefault();jog.setPointerCapture(e.pointerId);
+  lastY=e.clientY;lastAngle=Math.atan2(e.clientY-(jog.getBoundingClientRect().top+jog.clientHeight/2),e.clientX-(jog.getBoundingClientRect().left+jog.clientWidth/2));
+  wasPlaying=!trackAudio.paused;
+  jog.classList.add('scratching');
+  document.getElementById('djState'+deck).textContent='SCRATCH';
+ });
+ jog.addEventListener('pointermove',e=>{
+  if(!jog.hasPointerCapture(e.pointerId)||!trackAudio.src)return;
+  e.preventDefault();
+  const rect=jog.getBoundingClientRect();
+  const angle=Math.atan2(e.clientY-(rect.top+rect.height/2),e.clientX-(rect.left+rect.width/2));
+  let delta=angle-lastAngle;
+  if(delta>Math.PI)delta-=Math.PI*2;if(delta< -Math.PI)delta+=Math.PI*2;
+  const vertical=e.clientY-lastY;
+  const deltaSeconds=Math.abs(delta)>.015?delta*0.55:-vertical*0.035;
+  if(Number.isFinite(trackAudio.duration))trackAudio.currentTime=Math.max(0,Math.min(trackAudio.duration,trackAudio.currentTime+deltaSeconds));
+  lastY=e.clientY;lastAngle=angle;
+ });
+ const finish=()=>{
+  jog.classList.remove('scratching');
+  if(wasPlaying&&!trackAudio.paused)document.getElementById('djState'+deck).textContent='TOCANDO';
+  else if(trackAudio.src)document.getElementById('djState'+deck).textContent='PAUSADO • CUE';
+ };
+ jog.addEventListener('pointerup',finish);jog.addEventListener('pointercancel',finish);
+ trackAudio.addEventListener('play',()=>jog.classList.add('spinning'));
+ trackAudio.addEventListener('pause',()=>jog.classList.remove('spinning'));
+ trackAudio.addEventListener('ended',()=>jog.classList.remove('spinning'));
+}
+
+
 </script>
 </body>
 </html>
