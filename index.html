@@ -769,15 +769,25 @@ function initDjAudio(){
  }
 }
 function updateDjCross(){
- const x=Number(document.getElementById('djCross').value)/100;
- const a=Math.cos(x*Math.PI/2)*Number(document.getElementById('djVolA').value);
- const b=Math.sin(x*Math.PI/2)*Number(document.getElementById('djVolB').value);
+ const x=Math.max(0,Math.min(1,Number(document.getElementById('djCross').value)/100));
+ const volumeA=Math.max(0,Math.min(1,Number(document.getElementById('djVolA').value)));
+ const volumeB=Math.max(0,Math.min(1,Number(document.getElementById('djVolB').value)));
+ const gainA=Math.cos(x*Math.PI/2)*volumeA;
+ const gainB=Math.sin(x*Math.PI/2)*volumeB;
+ /* Mantém os dois decks audíveis no caminho nativo e deixa o ganho
+    individual/crossfader sob controle do grafo quando ele estiver pronto. */
  if(djWebAudioReady&&djCtx&&djNodes.A&&djNodes.B){
-  djNodes.A.gain.gain.setTargetAtTime(a,djCtx.currentTime,.02);
-  djNodes.B.gain.gain.setTargetAtTime(b,djCtx.currentTime,.02);
+  djAudio.A.muted=false;djAudio.B.muted=false;
+  djAudio.A.volume=1;djAudio.B.volume=1;
+  const now=djCtx.currentTime;
+  djNodes.A.gain.gain.cancelScheduledValues(now);
+  djNodes.B.gain.gain.cancelScheduledValues(now);
+  djNodes.A.gain.gain.setTargetAtTime(gainA,now,.02);
+  djNodes.B.gain.gain.setTargetAtTime(gainB,now,.02);
  }else{
-  djAudio.A.volume=Math.max(0,Math.min(1,a));
-  djAudio.B.volume=Math.max(0,Math.min(1,b));
+  djAudio.A.muted=false;djAudio.B.muted=false;
+  djAudio.A.volume=Math.max(0,Math.min(1,gainA));
+  djAudio.B.volume=Math.max(0,Math.min(1,gainB));
  }
 }
 function loadDjFile(deck,file){
