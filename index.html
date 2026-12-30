@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="DSmixsom — Simulador de Som Automotivo">
 <meta name="twitter:description" content="Escolha suas músicas e faça seu mix no DSmixsom.">
 <meta name="twitter:image" content="https://artuhrbraz-cmd.github.io/DSmixsom/banner.png">
-<link rel="manifest" href="manifest.webmanifest?v=14">
+<link rel="manifest" href="manifest.webmanifest?v=16">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -501,6 +501,17 @@ document.getElementById('onlineSearch').addEventListener('submit',async e=>{
 let djCtx=null,djModeActive=false,djTargetDeck='A';
 const djAudio={A:document.getElementById('djAudioA'),B:document.getElementById('djAudioB')};
 const djNodes={};
+function requestModeOrientation(mode){
+ const target=mode==='dj'?'landscape':'portrait';
+ const hint=mode==='dj'?'MESA DE DJ • use o celular deitado.':'MESA DE SOM • use o celular em pé.';
+ const status=document.getElementById(mode==='dj'?'djStatus':'status');
+ if(status)status.textContent=hint;
+ try{
+  if(screen.orientation&&typeof screen.orientation.lock==='function'){
+   screen.orientation.lock(target).then(()=>{if(status)status.textContent=hint+' Orientação ajustada.';}).catch(()=>{if(status)status.textContent=hint+' Se não girar automaticamente, gire o aparelho.';});
+  }else if(status){status.textContent=hint+' Se necessário, gire o aparelho manualmente.';}
+ }catch(e){if(status)status.textContent=hint+' Se necessário, gire o aparelho manualmente.';}
+}
 function initDjAudio(){
  if(djCtx)return;
  djCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -556,9 +567,9 @@ for(const deck of ['A','B']){
  document.getElementById('djSeek'+deck).oninput=e=>{const a=djAudio[deck];if(a.duration)a.currentTime=Number(e.target.value)/1000*a.duration;};
 }
 document.getElementById('djCross').oninput=updateDjCross;
-document.getElementById('openSoundMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('soundMode').classList.remove('modeHidden');};
-document.getElementById('openDjMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('djMode').classList.remove('modeHidden');djModeActive=true;};
-document.getElementById('backHome').onclick=()=>{document.getElementById('djMode').classList.add('modeHidden');document.getElementById('soundMode').classList.add('modeHidden');document.getElementById('homeMenu').classList.remove('modeHidden');djModeActive=false;};
+document.getElementById('openSoundMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('soundMode').classList.remove('modeHidden');requestModeOrientation('sound');};
+document.getElementById('openDjMode').onclick=()=>{document.getElementById('homeMenu').classList.add('modeHidden');document.getElementById('djMode').classList.remove('modeHidden');djModeActive=true;requestModeOrientation('dj');};
+document.getElementById('backHome').onclick=()=>{document.getElementById('djMode').classList.add('modeHidden');document.getElementById('soundMode').classList.add('modeHidden');document.getElementById('homeMenu').classList.remove('modeHidden');djModeActive=false;requestModeOrientation('sound');};
 document.getElementById('djOnline').onclick=()=>{djTargetDeck='A';const chosen=window.prompt('Carregar prévia online em qual deck? Digite A ou B.','A');if(chosen&&/^b$/i.test(chosen.trim()))djTargetDeck='B';onlineShade.classList.add('show');document.getElementById('onlineQuery').focus();};
 
 /* EQ de três bandas por deck e medidores LED */
